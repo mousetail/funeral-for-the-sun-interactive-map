@@ -1,0 +1,193 @@
+:root { color-scheme: light; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #f6efe1;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* The viewport fills the window; the canvas inside it is panned and zoomed. */
+.viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #f6efe1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.viewport.dragging { cursor: grabbing; }
+.viewport:focus-visible { box-shadow: inset 0 0 0 3px #b98a52; }
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.canvas svg { display: block; }
+
+.controls {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+.controls button {
+  min-width: 48px;
+  height: 48px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid #2a1a0f;
+  background: #4a2f1d;
+  color: #f6efe1;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.controls button:hover { background: #5c3b25; }
+.controls button:active { transform: translateY(1px); }
+.controls button:focus-visible { outline: 3px solid #c9a06a; outline-offset: 2px; }
+
+.readout {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(74, 47, 29, 0.9);
+  color: #f6efe1;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hint {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  max-width: min(340px, 70vw);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(74, 47, 29, 0.9);
+  color: #f6efe1;
+  font-size: 13px;
+  line-height: 1.45;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.hint.hidden { opacity: 0; }
+
+/* The legend is pinned to the top-right so it stays visible while panning. */
+.legend {
+  position: fixed;
+  right: 16px;
+  top: 16px;
+  max-width: min(300px, 70vw);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fffdf7;
+  border: 1px solid #c9b79c;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  z-index: 10;
+  pointer-events: none;
+}
+.legend h2 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: bold;
+  color: #3a2417;
+}
+.legend ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  color: #3a2417;
+}
+.legend-swatch { flex: none; display: block; }
+
+/* Full-page spoiler gate shown before the tree is revealed. */
+.spoiler-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f6efe1;
+}
+.spoiler-gate[hidden] { display: none; }
+/* Set by an inline script in index.html for readers who already acknowledged. */
+.spoiler-acknowledged .spoiler-gate { display: none; }
+
+.spoiler-card strong { color: #f6efe1; }
+
+.spoiler-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.spoiler-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: #b98a52;
+  cursor: pointer;
+}
+
+.spoiler-gate button {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  background: #b98a52;
+  color: #2a1a0f;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) { background: #c9a06a; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint { transition: none; }
+  .controls button:active { transform: none; }
+}

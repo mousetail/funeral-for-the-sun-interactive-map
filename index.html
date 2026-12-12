@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Tree</title>
+<script>
+  // Hide the spoiler gate before first paint for readers who already
+  // acknowledged it, so it never flashes. main.js uses the same key.
+  try {
+    if (localStorage.getItem("family-tree:spoiler-acknowledged") === "1") {
+      document.documentElement.classList.add("spoiler-acknowledged");
+    }
+  } catch (error) { /* storage unavailable */ }
+</script>
+</head>
+<body>
+<div class="spoiler-gate" id="spoiler-gate" role="dialog" aria-modal="true" aria-labelledby="spoiler-title">
+  <div>
+    <h1 id="spoiler-title">Spoiler warning</h1>
+    <p>
+      This is a tree of the full family tree of
+      <a href="https://store.steampowered.com/app/4088360"><strong>Funeral for the Sun</strong></a>. Since that
+      entire game revolves around figuring out this family tree, you should not look at this map till
+      you have completed the game.
+    </p>
+    <p>
+      You have been warned.
+    </p>
+    <label class="spoiler-check">
+      <input type="checkbox" id="spoiler-check">
+      <span>I have already finished names, connections, and combinations for Funeral for the Sun</span>
+    </label>
+    <button type="button" id="spoiler-continue" disabled>View the tree</button>
+  </div>
+</div>
+
+<main class="viewport" id="viewport" tabindex="0"
+      aria-label="Family tree viewer. Drag to pan, scroll to zoom. Arrow keys pan, plus and minus zoom, 0 resets to 100 percent, F fits the tree to the screen.">
+  <div class="canvas" id="canvas"></div>
+</main>
+
+<p class="hint" id="hint" role="status">
+  Drag to pan &middot; scroll to zoom &middot; buttons and keyboard also work
+</p>
+
+<div id="legend-slot"></div>
+
+<div class="readout" id="readout" aria-hidden="true">100%</div>
+
+<div class="controls" role="group" aria-label="Zoom and pan controls">
+  <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+  <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
+  <button type="button" id="zoom-fit" aria-label="Fit tree to screen" title="Fit to screen (F)">Fit</button>
+  <button type="button" id="zoom-reset" aria-label="Reset to 100 percent" title="Reset to 100% (0)">1:1</button>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

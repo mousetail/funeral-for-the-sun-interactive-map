@@ -1,0 +1,486 @@
+title: "Cerro Milagroso"
+subtitle: ""
+
+relationshipTypes:
+  marriage:
+    label: "Marriage / Ixturhua"
+    color: "#2f6fd0"
+  lovers:
+    label: "Lovers"
+    color: "#8a4fbf"
+  parent:
+    label: "Parent / Child"
+    color: "#3f9b4f"
+  adoption:
+    label: "Adoption"
+    color: "#d9822b"
+  ancestors:
+    label: "Ancestors (unknown generations)"
+    color: "#8a8a8a"
+    dashed: true
+
+trees:
+  - id: acosta
+    label: Acosta & Díaz
+  - id: herrera
+    label: Hererra & Santos
+  - id: niktue-tockuiye
+    label: Niktue & Tockuiye
+  - id: solanor
+    label: "The False Solanors"
+  - id: vallejo
+    label: The Lone Priest
+  - id: true-solanor
+    label: "The True Solanors"
+  - id: arango
+    label: "The Arangos"
+  - id: rutherford
+    label: "The Rutherford Family"
+  - id: mendez
+    label: Mendez
+people:
+  # --- Generation 0 --------------------------------------------------------
+  - id: taracko
+    names: "Taracko Lilac Singer"
+    trees: [solanor]
+    generation: 0
+    photos: [taracko]
+  - id: panfilo
+    names: ["Panfílo Vascacelos"]
+    generation: 0
+    trees: [solanor]
+    photos: [panfilovasconcelos]
+  - id: franco-true-sr
+    names: ["Franco Solanor"]
+    generation: 0
+    trees: [true-solanor]
+    photos: [francosolanor(fake)]
+  - id: efrain-vollejo
+    names: ["Efraín Vallejo"]
+    trees: [vallejo]
+    photos: ['efrainvallejo']
+
+  # --- Generation 1 --------------------------------------------------------
+  - id: xenacko
+    names: ["Xenacko Red Actor"]
+    generation: 1
+    trees: [solanor]
+    photos: [xenacko(younger), xenacko(older)]
+  - id: tarsucui
+    names: ["Tarsucui Red Actor"]
+    generation: 1
+    trees: [solanor]
+    photos: ["tarsicui(monster)", "tarsicui(older)", "tarsicui(younger)"]
+  - id: esteban
+    names: ["Estaban Vasconcelos"]
+    generation: 1
+    trees: [solanor]
+    photos: ["estebanvasconcelos(younger)", "estebanvasconcelos(older)", "estebanvasconcelos(maya)"]
+  - id: hernando-zuniga
+    names: ["Hernano Zúñiga"]
+    generation: 1
+    trees: [solanor]
+    photos: [hernandozuniga]
+
+  - id: franco-true-jr
+    names: ["Franco Solanor"]
+    generation: 1
+    trees: [true-solanor]
+    photos: ["francosegundosolanor(fake)"]
+  - id: velasco-arango-old
+    names: ["Velasco Arango"]
+    generation: 1
+    trees: [arango]
+    photos: ["velascoarango(past)"]
+
+  - id: niktue
+    names: ["Niktue Red Witness"]
+    generation: 1
+    trees: [niktue-tockuiye]
+    photos: [niktue(younger), niktue(older)]
+  - id: tockuiye
+    names: [Tockuiye Red Singer]
+    generation: 1
+    trees: [niktue-tockuiye]
+    photos: [tockuiye(younger), tockuiye(older)]
+
+  # --- Generation 2 --------------------------------------------------------
+  - id: racuixe
+    names: ["Racuixe White Singer"]
+    generation: 2
+    trees: [solanor]
+    photos: [racuixe]
+  - id: xenacui
+    names: ["Xenacui White Actor"]
+    generation: 2
+    trees: [solanor]
+    photos: [xenacui]
+
+  # Aural is Estaban and Tarsucui's child, but time travel leaves them many
+  # generations apart. These nameless "fake" people are never drawn; they just
+  # reserve a clear column on each generation so the parent line can step down
+  # to Aural without crossing anyone.
+  - id: aural-bridge-2
+    generation: 2
+    trees: [solanor]
+  - id: franco2
+    names: ["Franco Solanor II", "Franco Solanor"]
+    generation: 2
+    trees: [solanor]
+    photos: ["francovasconcelos(taraxan)", "francovasconcelos(spaniard)"]
+
+  - id: isabel-zuniga
+    names: ["Isabel Zúñiga"]
+    generation: 2
+    trees: [solanor]
+    photos: [isabelazuniga]
+
+  - id: aural
+    names: ["Aural Vascancelos"]
+    generation: 4
+    trees: [solanor]
+    photos: [auralvasconcelos(past), auralvasconcelos(kid), auralvasconcelos(young), auralvasconcelos, auralvasconceloscat]
+
+  - id: aurelio
+    names: ["Aurelio White Witness", "Cedro"]
+    generation: 2
+    trees: [solanor]
+    photos: ["aurelio(past)", "aureliovasconcelos(tree)"]
+
+  - id: jose-arango-old
+    names: ["José Arango"]
+    generation: 2
+    trees: [arango]
+    photos: [josearango(past)]
+  # --- Generation 3 --------------------------------------------------------
+  - id: estaban-esquivel
+    generation: 3
+    names: ["Estaban Esquivel"]
+  - id: aural-bridge-3
+    generation: 3
+    trees: [solanor]
+  - id: rosa-ramirez
+    names: ["Rosa Ramirez"]
+    generation: 3
+    photos: ["rosaramirez"]
+    trees: [solanor]
+  - id: emiliano-arango
+    names: ["Emiliano Arango"]
+    generation: 3
+    photos: []
+    trees: [arango]
+  - id: arango-bridge
+    generation: 3
+    trees: [arango]
+  - id: franco3
+    names: ["Franco Solanor III"]
+    generation: 3
+    photos: ["francosolanorIII"]
+    trees: [solanor]
+
+  # --- Generation 4 --------------------------------------------------------
+  - id: federica-esquivel
+  - id: jose-ordonez
+    names: ["José Ordoñez"]
+    generation: 4
+    trees: [solanor]
+    photos: [joseordonez]
+  - id: franco15
+    names: ["Franco Solanor XV"]
+    generation: 4
+    trees: [solanor]
+    photos: [francosolanorsr]
+  - id: carmen-santos
+    names: ["Carmen Santos"]
+    generation: 4
+    trees: [herrera]
+    photos: [carmensantos(younger), carmensantos(older)]
+  - id: lucho-herrera
+    names: ["Lucho Herrera"]
+    generation: 4
+    trees: [herrera]
+    photos: [luchoherrera]
+  - id: lucho-herrera-bridge-1
+    generation: 4
+    trees: [herrera]
+  - id: velasco-arango
+    names: ["Velasco Arango"]
+    generation: 4
+    trees: [arango]
+    photos: [velascoarango(young), velascoarango, velascoarango(old)]
+
+  # --- Generation 5 --------------------------------------------------------
+  - id: enrique-pasarello
+    names: [Enrique Pasarello]
+    trees: [mendez]
+    generation: 5
+    photos: [enriquepasarello, enriquepasarello(old)]
+  - id: dayana-mendez
+    names: [Dayana Mendez]
+    photos: [dayanamendez(young), dayanamendez]
+    trees: [mendez]
+    generation: 5
+  - id: joaquin-acosta
+    names: ["Joaquin Acosta"]
+    trees: [acosta]
+    photos: [joaquinacosta(young), joaquinacosta]
+    generation: 5
+  - id: valeria-diaz
+    names: ["Valeria Díaz"]
+    trees: [acosta]
+    photos: [valeriadiaz(young), valeriadiaz]
+    generation: 5
+  - id: amadis-herrera
+    names: ["Amadis Herrera"]
+    generation: 5
+    trees: [herrera]
+    photos: [amadisherrera(young), amadisherrera, amadisherrera(old)]
+  - id: nicanor-perra
+    names: ["Nicanor Perra"]
+    generation: 5
+    trees: [herrera]
+    photos: [padrenicanor, padrenicanor(older)]
+  - id: lucho-herrera-bridge-2
+    generation: 5
+    trees: [herrera]
+  - id: penelope
+    names: ["Penelope Solanor"]
+    generation: 5
+    trees: [solanor, herrera]
+    photos: [penelopesolanor]
+
+  - id: guerra
+    names: ["Guerra Solanor"]
+    generation: 5
+    trees: [solanor]
+    photos: [guerrerosolanor]
+
+  - id: marta
+    names: ["Marta Ordóñez"]
+    generation: 5
+    trees: [solanor]
+    photos: [martaordoñez, MartaOrdonezTeen]
+
+  - id: franco16
+    names: ["Franco Solanor XVI"]
+    generation: 5
+    photos: [francosolanor(teen), francosolanor(young), francosolanor]
+    trees: [solanor, arango]
+  - id: serena-arango
+    names: ["Serena Arango"]
+    generation: 5
+    trees: [solanor, arango]
+    photos: [serenaarango(kid), "serenaarango(old)", "serenaarango"]
+  - id: jose-arango
+    names: [José Arango]
+    generation: 5
+    trees: [arango]
+    photos: [josearango]
+  - id: albert-rutherford
+    names: [Albert Rutherford]
+    generation: 5
+    trees: [rutherford]
+    photos: [albertrutherford]
+  - id: nicole-rutherford
+    names: [Nicole Rutherford]
+    generation: 5
+    trees: [rutherford]
+    photos: [nicolerutherford]
+
+  # --- Generation 6 --------------------------------------------------------
+  - id: jose
+    names: ["José Solanor"]
+    generation: 6
+    trees: [solanor]
+    photos: [josesolanor]
+  - id: lazaro-herrera
+    names: ["Lázaro Herrera"]
+    generation: 6
+    trees: [rutherford, solanor, herrera]
+    photos: [lazaroherrera]
+  - id: martha
+    names: ["Marta Rutherford", "Marta Solanor"]
+    generation: 6
+    trees: [solanor, rutherford, herrera]
+    photos: ["martasolanoryoung", "martasolanorteen", "martasolanor", ]
+  - id: nate-rutherford
+    names: ["Nate Rutherford"]
+    generation: 6
+    trees: [rutherford]
+    photos: [naterutherford]
+  - id: brian-rutherford
+    names: [Brian Rutherford]
+    generation: 6
+    trees: [rutherford]
+    photos: []
+  - id: johnny-rutherford
+    names: ["Johnny Rutherford"]
+    generation: 6
+    trees: [rutherford]
+    photos: [johnnyrutherford]
+
+  - id: lucy-rutherford
+    names: [Lucy Rutherford]
+    generation: 6
+    trees: [rutherford]
+    photos: []
+
+  - id: oscar
+    names: ["Oscar Solanor"]
+    generation: 6
+    trees: [solanor, acosta, arango]
+    photos: [oscarsolanorbaby, oscarsolanoryoung, oscarsolanor]
+
+  - id: carmen-acosta
+    names: ["Carmen Acosta", "Carmelo Acosta"]
+    generation: 6
+    trees: [solanor, acosta]
+    photos: [carmenacosta(young), carmenacosta]
+
+  # --- Generation 7 --------------------------------------------------------
+  - id: madeline-rutherford
+    names: ["Madeline Rutherford"]
+    generation: 7
+    trees: [rutherford, solanor, herrera]
+    photos: [madeleinerutherford, madeleinerutherford(older)]
+
+  - id: eduardo
+    names: ["Eduardo Rivera"]
+    generation: 7
+    trees: [rutherford, solanor, herrera]
+    photos: [eduardorivera]
+
+  - id: chiara
+    names: ["Chiara Rutherford"]
+    generation: 7
+    trees: [rutherford, solanor]
+    photos: [chiararutherford, chiararutherford(older)]
+
+  - id: riley
+    names: ["Riley Freeman"]
+    generation: 7
+    trees: [rutherford, solanor]
+    photos: [alexfreeman, alexfreeman(mustache)]
+
+  - id: cooper-rutherford
+    names: ["Cooper Rutherford"]
+    generation: 7
+    trees: [rutherford]
+    photos: []
+  - id: sophie-rutherford
+    names: ["Sophie Rutherford"]
+    generation: 7
+    trees: [rutherford]
+    photos: [sophierutherford]
+  - id: anna-carpentier
+    names: ["Anna Carpentier"]
+    generation: 7
+    trees: [rutherford]
+    photos: [annacarpentier]
+
+  # --- Generation 8 --------------------------------------------------------
+  - id: nayla
+    names: ["Nayla Rivera"]
+    generation: 8
+    trees: [rutherford, solanor, herrera]
+    photos: [naylarivera]
+
+relationships:
+  # --- Vasconcelos ---------------------------------------------------------
+  - { type: parent,   from: panfilo,  to: esteban }
+  - { type: parent,   from: taracko,  to: tarsucui }
+  - { type: marriage, from: esteban,  to: tarsucui }
+  - { type: marriage, from: xenacko,  to: tarsucui }
+  - { type: parent, from: hernando-zuniga,  to: isabel-zuniga }
+  - { type: marriage, from: niktue,  to: tockuiye }
+  - { type: parent,   from: esteban,  to: franco2 }
+  - { type: parent,   from: tarsucui,  to: franco2 }
+  - { type: parent,   from: esteban,  to: aural-bridge-2 }
+  - { type: parent,   from: tarsucui,  to: aural-bridge-2 }
+  - { type: parent,   from: aural-bridge-2,  to: aural-bridge-3 }
+  - { type: parent,   from: aural-bridge-3,  to: aural }
+  - { type: parent,   from: aural,  to: marta }
+  - { type: parent,   from: esteban,  to: aurelio }
+  - { type: parent,   from: tarsucui,  to: aurelio }
+  - { type: parent,   from: xenacko,  to: xenacui }
+  - { type: parent,   from: tarsucui,  to: xenacui }
+  - { type: marriage, from: xenacui,  to: racuixe }
+
+  # True Solanor and Arango
+  - { type: parent, from: franco-true-sr, to: franco-true-jr }
+  - { type: parent, from: velasco-arango-old, to: jose-arango-old}
+
+  # --- Solanor line --------------------------------------------------------
+  - { type: marriage, from: franco2,  to: isabel-zuniga }
+  - { type: parent,   from: franco2,  to: franco3 }
+  - { type: parent,   from: isabel-zuniga,   to: franco3 }
+  - { type: ancestors, from: franco3, to: franco15 }
+
+  - { type: parent, from: rosa-ramirez, to: 'jose-ordonez'}
+  - { type: marriage, from: aural, to: 'jose-ordonez'}
+  - { type: parent,   from: franco15, to: penelope }
+  - { type: parent,   from: franco15, to: franco16 }
+  - { type: parent,   from: franco15, to: guerra }
+
+  - { type: marriage, from: franco16, to: marta }
+  - { type: marriage, from: franco16, to: serena-arango }
+  - { type: parent,   from: franco16, to: jose }
+  - { type: parent,   from: marta,    to: jose }
+  - { type: parent,   from: franco16, to: martha }
+  - { type: parent,   from: marta,    to: martha }
+  - { type: parent,   from: franco16, to: oscar }
+  - { type: parent,   from: serena-arango,   to: oscar }
+
+  # --- Rutherford / Herrera ------------------------------------------------
+  - { type: marriage, from: albert-rutherford, to: nicole-rutherford}
+  - { type: parent, from: albert-rutherford, to: brian-rutherford}
+  - { type: parent, from: albert-rutherford, to: nate-rutherford}
+  - { type: parent, from: albert-rutherford, to: lucy-rutherford}
+  - { type: parent, from: albert-rutherford, to: johnny-rutherford}
+  - { type: parent, from: nicole-rutherford, to: nate-rutherford}
+  - { type: parent, from: nicole-rutherford, to: brian-rutherford}
+  - { type: parent, from: nicole-rutherford, to: lucy-rutherford}
+  - { type: parent, from: nicole-rutherford, to: johnny-rutherford}
+  - { type: parent, from: brian-rutherford, to: cooper-rutherford}
+  - { type: parent, from: johnny-rutherford, to: sophie-rutherford}
+  - { type: lovers,   from: martha,   to: lazaro-herrera }
+  - { type: marriage, from: martha,   to: nate-rutherford }
+  - { type: parent,   from: martha,   to: madeline-rutherford }
+  - { type: parent,   from: lazaro-herrera,   to: madeline-rutherford }
+  - { type: adoption, from: nate-rutherford,     to: madeline-rutherford }
+  - { type: parent,   from: martha,   to: chiara }
+  - { type: parent,   from: nate-rutherford,     to: chiara }
+  - { type: lovers,   from: chiara,   to: riley }
+  - { type: lovers, from: sophie-rutherford, to: anna-carpentier}
+
+  # --- Acosta / Rivera -----------------------------------------------------
+  - { type: lovers,   from: oscar,    to: carmen-acosta }
+  - { type: marriage, from: madeline-rutherford, to: eduardo }
+  - { type: parent,   from: madeline-rutherford, to: nayla }
+  - { type: parent,   from: eduardo,  to: nayla }
+
+  # --- Herrera ---
+  - { type: marriage, from: carmen-santos, to: lucho-herrera}
+  - { type: lovers, from: penelope, to: lucho-herrera-bridge-2}
+  - { type: lovers, from: lucho-herrera-bridge-2, to: lucho-herrera-bridge-1}
+  - { type: lovers, from: lucho-herrera, to: lucho-herrera-bridge-1}
+  - { type: parent, from: carmen-santos, to: amadis-herrera}
+  - { type: parent, from: lucho-herrera, to: amadis-herrera}
+  - { type: lovers, from: amadis-herrera, to: nicanor-perra}
+  - { type: parent, from: amadis-herrera, to: lazaro-herrera}
+  - { type: parent, from: nicanor-perra, to: lazaro-herrera}
+
+  # -- Diaz --
+  - { type: marriage, from: valeria-diaz, to: joaquin-acosta}
+  - { type: parent, from: valeria-diaz, to: carmen-acosta}
+  - { type: parent, from: joaquin-acosta, to: carmen-acosta}
+
+  # -- Mendez --
+  - { type: lovers, from: enrique-pasarello, to: dayana-mendez }
+
+  # -- Arango --
+  - { type: ancestors, from: jose-arango-old, to: arango-bridge}
+  - { type: ancestors, from: jose-arango-old, to: emiliano-arango}
+  - { type: ancestors, from: arango-bridge, to: velasco-arango}
+  - { type: parent, from: velasco-arango, to: jose-arango}
+  - { type: parent, from: velasco-arango, to: serena-arango}
