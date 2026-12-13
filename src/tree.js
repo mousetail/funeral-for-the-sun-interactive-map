@@ -12,19 +12,91 @@ import { load as parseYaml } from "js-yaml";
 // Parsing / normalisation
 // ---------------------------------------------------------------------------
 
-// Turn a `names` value into a list. Accepts a list, or a single string that
-// may contain "A.K.A." separators.
+// Turn a `names` value into a list of { name, act, until } objects. Accepts a
+// list, or a single string that may contain "A.K.A." separators. A bare string
+// has no act window, so it is always shown.
+//
+// `act` is the first act the name is used in and `until` is the last; either may
+// be omitted. A name can therefore change partway through (e.g. a character is
+// only named "Franco Solanor" until act 4, then "Franco Solanor XVI").
 export function normalizeNames(names) {
-  if (Array.isArray(names)) {
-    return names.map((n) => String(n).trim()).filter(Boolean);
+  const list = Array.isArray(names) ? names : typeof names === "string" ? [names] : [];
+  const out = [];
+  for (const entry of list) {
+    if (entry && typeof entry === "object") {
+      const name = String(entry.name ?? "").trim();
+      if (!name) continue;
+      out.push({
+        name,
+        act: Number.isFinite(entry.act) ? entry.act : null,
+        until: Number.isFinite(entry.until) ? entry.until : null,
+      });
+      continue;
+    }
+    if (typeof entry !== "string") continue;
+    for (const part of entry.split(/\s+a\.?k\.?a\.?\s+/i)) {
+      const name = part.trim();
+      if (name) out.push({ name, act: null, until: null });
+    }
   }
-  if (typeof names === "string") {
-    return names
-      .split(/\s+a\.?k\.?a\.?\s+/i)
-      .map((n) => n.trim())
-      .filter(Boolean);
+  return out;
+}
+
+// Turn a `trees` value into a list of { id, act } memberships. A bare string
+// means "in this tree from the start"; an object may add `act` so a person only
+// joins the tree once that act is reached (e.g. Nate is in the False Solanors
+// tree only from act 2).
+export function normalizeTrees(trees) {
+  if (!Array.isArray(trees)) return [];
+  const out = [];
+  for (const entry of trees) {
+    if (entry && typeof entry === "object") {
+      const id = String(entry.id ?? "").trim();
+      if (id) out.push({ id, act: Number.isFinite(entry.act) ? entry.act : null });
+    } else if (typeof entry === "string" && entry.trim()) {
+      out.push({ id: entry.trim(), act: null });
+    }
   }
-  return [];
+  return out;
+}
+
+// Turn a `photos` value into a list of { name, act } objects. A bare string is
+// accepted as shorthand for act 1, so hand-written files stay terse and older
+// files keep working. `act` is the act in which the portrait is first seen.
+export function normalizePhotos(photos) {
+  if (!Array.isArray(photos)) return [];
+  return photos
+    .map((photo) => {
+      if (typeof photo === "string") return { name: photo.trim(), act: 1 };
+      if (photo && typeof photo === "object") {
+        return {
+          name: String(photo.name ?? "").trim(),
+          act: Number.isFinite(photo.act) ? photo.act : 1,
+        };
+      }
+      return { name: "", act: 1 };
+    })
+    .filter((photo) => photo.name);
+}
+
+// Turn an `acts` value into a Map of act number -> name. Accepts either a list
+// of { act, name } objects or a plain mapping { 1: "Prologue", ... }. Acts with
+// no name fall back to "Act N" in the UI.
+export function normalizeActs(acts) {
+  const out = new Map();
+  const add = (act, name) => {
+    const n = Number(act);
+    const label = String(name ?? "").trim();
+    if (Number.isFinite(n) && label) out.set(n, label);
+  };
+  if (Array.isArray(acts)) {
+    for (const entry of acts) {
+      if (entry && typeof entry === "object") add(entry.act, entry.name);
+    }
+  } else if (acts && typeof acts === "object") {
+    for (const [key, value] of Object.entries(acts)) add(key, value);
+  }
+  return out;
 }
 
 // Validate and fill in defaults for a parsed YAML document.
@@ -45,18 +117,26 @@ export function normalizeFamily(raw) {
     return {
       id: tree.id,
       label: tree.label ?? tree.id,
+      // A tree's name can change over time, the same way a person's can: `labels`
+      // holds { name, act, until } entries (a bare string is always shown).
+      labels: normalizeNames(tree.label ?? tree.id),
       color: tree.color ?? "#eeeeee",
+      // Reveal priority: a character shared by several trees is "claimed" by
+      // the highest-priority tree (1 is highest). It only gates which trees are
+      // shown, never their left-to-right placement. Defaults to list order.
+      priority: Number.isFinite(tree.priority) ? tree.priority : index + 1,
       index,
     };
   });
   const treeById = new Map(trees.map((t) => [t.id, t]));
+  const actNames = normalizeActs(raw.acts);
 
   const people = (raw.people ?? []).map((person, index) => {
     if (!person.id) throw new Error(`person #${index + 1} is missing an id`);
-    const personTrees = person.trees ?? [];
-    for (const treeId of personTrees) {
-      if (!treeById.has(treeId)) {
-        throw new Error(`person "${person.id}" references unknown tree "${treeId}"`);
+    const personTrees = normalizeTrees(person.trees);
+    for (const { id } of personTrees) {
+      if (!treeById.has(id)) {
+        throw new Error(`person "${person.id}" references unknown tree "${id}"`);
       }
     }
     const names = normalizeNames(person.names);
@@ -70,7 +150,11 @@ export function normalizeFamily(raw) {
       generation: Number.isFinite(person.generation) ? person.generation : 0,
       order: Number.isFinite(person.order) ? person.order : index,
       trees: personTrees,
-      photos: person.photos ?? []
+      photos: normalizePhotos(person.photos),
+      // Optional per-person act: the act the character themself appears in. It
+      // does not affect when their portraits are revealed, so a character can
+      // be on stage with no pictures until those acts are reached.
+      act: Number.isFinite(person.act) ? person.act : null,
     };
   });
   const personById = new Map(people.map((p) => [p.id, p]));
@@ -85,8 +169,33 @@ export function normalizeFamily(raw) {
     if (!personById.has(rel.to)) {
       throw new Error(`relationship #${index + 1} references unknown person "${rel.to}"`);
     }
-    return { type: rel.type, from: rel.from, to: rel.to };
+    return {
+      type: rel.type,
+      from: rel.from,
+      to: rel.to,
+      // Optional: the act this connection is first revealed in. Without it the
+      // line appears as soon as both of its people are on stage.
+      act: Number.isFinite(rel.act) ? rel.act : null,
+    };
   });
+
+  // The highest act any character or portrait is tagged with; the act slider
+  // runs from 1 to this.
+  let maxAct = 1;
+  for (const person of people) {
+    if (person.act != null) maxAct = Math.max(maxAct, person.act);
+    for (const photo of person.photos) maxAct = Math.max(maxAct, photo.act);
+    for (const name of person.names) {
+      if (name.act != null) maxAct = Math.max(maxAct, name.act);
+    }
+    for (const tree of person.trees) {
+      if (tree.act != null) maxAct = Math.max(maxAct, tree.act);
+    }
+  }
+  for (const rel of relationships) {
+    if (rel.act != null) maxAct = Math.max(maxAct, rel.act);
+  }
+  for (const act of actNames.keys()) maxAct = Math.max(maxAct, act);
 
   return {
     title: raw.title ?? "Family Tree",
@@ -98,6 +207,8 @@ export function normalizeFamily(raw) {
     people,
     personById,
     relationships,
+    actNames,
+    maxAct,
   };
 }
 
@@ -105,6 +216,119 @@ export function normalizeFamily(raw) {
 // point and the Node-side helpers.
 export function parseFamily(text) {
   return normalizeFamily(parseYaml(text));
+}
+
+// ---------------------------------------------------------------------------
+// Acts and visibility
+// ---------------------------------------------------------------------------
+
+// The portraits of `person` that have been revealed by `act`. A portrait is
+// revealed once the slider reaches its act (its "first seen" act), so moving
+// the slider right reveals more of the story.
+//
+// A person-level `act` does NOT affect this: it only decides when the character
+// themself appears (see isVisible), so a character can be on stage with no
+// pictures yet while their portraits are still unrevealed.
+export function visiblePhotos(person, act) {
+  return person.photos.filter((photo) => photo.act <= act);
+}
+
+// The entries of a list of { name, act, until } that are in use at `act`. A
+// name with an `act` is not used before it, and one with an `until` is dropped
+// after it. Works for a person's names or a tree's labels.
+export function visibleNames(entries, act) {
+  return entries.filter(
+    (name) =>
+      (name.act == null || name.act <= act) &&
+      (name.until == null || name.until >= act)
+  );
+}
+
+// Whether `person` belongs to `treeId` at `act`. A membership without an `act`
+// holds from the start.
+export function inTreeAt(person, treeId, act) {
+  const entry = person.trees.find((t) => t.id === treeId);
+  return !!entry && (entry.act == null || entry.act <= act);
+}
+
+// Whether `person` is on stage at `act`. Bridges (nameless people) are never
+// drawn and never count.
+//
+// A person-level `act` brings the character on stage at that act on its own,
+// even before any of their portraits are revealed (they then show with no
+// pictures). Without it, a person appears as soon as one of their portraits
+// does; a person with neither portraits nor an act stays hidden.
+export function isVisible(person, act) {
+  if (person.fake) return false;
+  if (person.act != null) return person.act <= act;
+  return person.photos.some((photo) => photo.act <= act);
+}
+
+// The real people a bridge's chain connects to, walking out through bridges
+// only. Used to tell whether a bridge is actually needed at this act.
+function bridgeRealEnds(family, bridgeId, act) {
+  const ends = new Set();
+  const seen = new Set([bridgeId]);
+  const stack = [bridgeId];
+  while (stack.length > 0) {
+    const cur = stack.pop();
+    for (const rel of family.relationships) {
+      if (!relationshipActive(rel, act)) continue;
+      const other = rel.from === cur ? rel.to : rel.to === cur ? rel.from : null;
+      if (other == null || seen.has(other)) continue;
+      seen.add(other);
+      const person = family.personById.get(other);
+      if (person && person.fake) stack.push(other);
+      else ends.add(other);
+    }
+  }
+  return ends;
+}
+
+// A bridge only deserves a column (and a row) in `treeId` when it routes a line
+// between two visible characters that both belong to that tree. Otherwise it
+// would reserve an empty row for a line that is not drawn.
+export function bridgeUsedInTree(family, bridgeId, treeId, act) {
+  const bridge = family.personById.get(bridgeId);
+  if (!bridge || !inTreeAt(bridge, treeId, act)) return false;
+  let visibleEnds = 0;
+  for (const id of bridgeRealEnds(family, bridgeId, act)) {
+    const person = family.personById.get(id);
+    if (person && isVisible(person, act) && inTreeAt(person, treeId, act)) {
+      visibleEnds += 1;
+    }
+  }
+  return visibleEnds >= 2;
+}
+
+// A relationship without an `act` is on stage as soon as both of its people are
+// (the line is simply absent while an endpoint is hidden). With an `act`, the
+// line stays hidden until the slider reaches it, even if both people are already
+// visible.
+export function relationshipActive(rel, act) {
+  return rel.act == null || rel.act <= act;
+}
+
+// The set of tree ids shown at `act`. A tree is shown only when it contributes
+// at least one visible character that no higher-priority tree already accounts
+// for; a character shared with a higher-priority tree does not, by itself,
+// justify showing the tree. 1 is the highest priority.
+export function shownTreeIds(family, act) {
+  const ordered = [...family.trees].sort(
+    (a, b) => a.priority - b.priority || a.index - b.index
+  );
+  const covered = new Set();
+  const shown = new Set();
+  for (const tree of ordered) {
+    const members = family.people.filter(
+      (p) => inTreeAt(p, tree.id, act) && isVisible(p, act)
+    );
+    if (members.some((p) => !covered.has(p.id))) {
+      shown.add(tree.id);
+      for (const p of members) covered.add(p.id);
+    }
+  }
+  return shown;
 }
 
 // ---------------------------------------------------------------------------
@@ -156,9 +380,9 @@ const PRIORITY = { parent: 0, adoption: 1, ancestors: 2, lovers: 3, marriage: 4 
 // A person's plate is at least NODE_W wide, but grows to fit their portraits.
 // A fake person is invisible, so it only reserves a thin column for the line
 // that passes through it.
-function nodeWidth(person) {
+function nodeWidth(person, act) {
   if (person.fake) return FAKE_W;
-  return Math.max(NODE_W, person.photos.length * PHOTO_D + PHOTO_PAD);
+  return Math.max(NODE_W, visiblePhotos(person, act).length * PHOTO_D + PHOTO_PAD);
 }
 
 // Lay out every tree on one shared generation grid and pack them left to
@@ -184,24 +408,56 @@ function nodeWidth(person) {
 // requirement over all placed trees keeps the packing minimal while
 // guaranteeing no two trees overlap.
 //
-// Returns { width, height, panels }, where each panel carries its own node
+// Returns { width, height, panels, act }, where each panel carries its own node
 // instances (with absolute x/y) and its bounding box.
 export function computeLayout(family, options = {}) {
+  // Default to fully revealed, so callers that do not care about acts still get
+  // the whole tree.
+  const act = options.act ?? family.maxAct;
   const treeMargin = options.treeMargin ?? family.treeMargin ?? DEFAULT_TREE_MARGIN;
-  // One global generation grid, shared by every tree.
-  const allGens = [
-    ...new Set(
-      family.people.filter((p) => p.trees.length > 0).map((p) => p.generation)
-    ),
-  ].sort((a, b) => a - b);
+  const shown = options.shownTrees ?? shownTreeIds(family, act);
+
+  // Who takes part at this act: every visible character, plus the fake
+  // "bridges", which are never drawn but still reserve a column so a line can
+  // be routed through clear space.
+  const shownIds = [...shown];
+
+  // Generations that deserve a row: every generation with a visible character,
+  // plus a generation that holds a bridge only while that bridge actually routes
+  // a line between two visible characters. An unused bridge gets no row, so it
+  // cannot leave an empty gap above the people.
+  const gens = new Set(
+    family.people
+      .filter(
+        (p) =>
+          !p.fake && isVisible(p, act) && shownIds.some((id) => inTreeAt(p, id, act))
+      )
+      .map((p) => p.generation)
+  );
+  for (const p of family.people) {
+    if (!p.fake) continue;
+    if (!shownIds.some((id) => inTreeAt(p, id, act))) continue;
+    if (shownIds.some((id) => bridgeUsedInTree(family, p.id, id, act))) {
+      gens.add(p.generation);
+    }
+  }
+  const allGens = [...gens].sort((a, b) => a - b);
   const rowOf = new Map(allGens.map((g, i) => [g, i]));
   const rowCount = allGens.length;
 
-  // Measure every tree first: a per-row width (0 where the tree has nobody in
-  // that generation) plus the people in each row.
+  const membersOf = (tree) =>
+    family.people.filter((p) => {
+      if (!inTreeAt(p, tree.id, act)) return false;
+      if (p.fake) return gens.has(p.generation);
+      return isVisible(p, act);
+    });
+
+  // Measure every shown tree first: a per-row width (0 where the tree has
+  // nobody in that generation) plus the people in each row.
   const measured = [];
   for (const tree of family.trees) {
-    const members = family.people.filter((p) => p.trees.includes(tree.id));
+    if (!shown.has(tree.id)) continue;
+    const members = membersOf(tree);
     if (members.length === 0) continue;
 
     const byGen = new Map();
@@ -215,7 +471,7 @@ export function computeLayout(family, options = {}) {
     for (const [gen, group] of byGen) {
       const r = rowOf.get(gen);
       const people = group.slice().sort((a, b) => a.order - b.order);
-      const widths = people.map(nodeWidth);
+      const widths = people.map((p) => nodeWidth(p, act));
       const total =
         widths.reduce((s, w) => s + w, 0) + Math.max(0, people.length - 1) * COL_GAP;
       rows[r] = { people, widths, total };
@@ -256,6 +512,12 @@ export function computeLayout(family, options = {}) {
       }
     }
 
+    // A tree with no row in common with the one it inherits a centre from is
+    // only constrained by that centre, so a much wider tree could reach back
+    // past the page margin (and off the edge of the SVG). Keep every tree's
+    // left edge at PAD_X or further right.
+    center = Math.max(center, PAD_X + treeWidth / 2);
+
     const instances = [];
     rows.forEach((row, r) => {
       if (!row) return;
@@ -268,6 +530,7 @@ export function computeLayout(family, options = {}) {
           x: x + width / 2,
           y: PAD_TOP + r * ROW_H,
           width,
+          photoCount: visiblePhotos(p, act).length,
         });
         x += width + COL_GAP;
       });
@@ -282,6 +545,7 @@ export function computeLayout(family, options = {}) {
       instances,
       byPerson: new Map(instances.map((i) => [i.person.id, i])),
       center,
+      act,
       x: center - treeWidth / 2,
       y: PAD_TOP + topRow * ROW_H - NODE_H / 2,
       width: treeWidth,
@@ -296,7 +560,7 @@ export function computeLayout(family, options = {}) {
   const height = panels.length
     ? PAD_TOP + (rowCount - 1) * ROW_H + NODE_H / 2 + PAD_BOTTOM
     : PAD_TOP + PAD_BOTTOM;
-  return { width, height, panels };
+  return { width, height, panels, act };
 }
 
 // ---------------------------------------------------------------------------
@@ -333,7 +597,7 @@ function stopOf(inst) {
     gen: inst.person.generation,
     width: inst.person.fake ? 0 : inst.width,
     kind: inst.person.fake ? "bridge" : "person",
-    photo: !inst.person.fake && inst.person.photos.length > 0,
+    photo: !inst.person.fake && inst.photoCount > 0,
   };
 }
 
@@ -355,8 +619,15 @@ function stopPoint(stop, dir) {
 
 // The parents of `childId` present in this panel, sorted.
 function parentSetOf(family, panel, childId) {
+  const act = panel.act ?? 0;
   const parents = family.relationships
-    .filter((r) => r.type === "parent" && r.to === childId && panel.byPerson.has(r.from))
+    .filter(
+      (r) =>
+        r.type === "parent" &&
+        r.to === childId &&
+        panel.byPerson.has(r.from) &&
+        relationshipActive(r, act)
+    )
     .map((r) => r.from);
   return [...new Set(parents)].sort();
 }
@@ -395,6 +666,8 @@ function nextEdge(family, panel, bridgeId, incomingKey) {
 export function getWaypoints(family, panel, relIndex) {
   const rel = family.relationships[relIndex];
   const inst = (id) => panel.byPerson.get(id);
+  const act = panel.act ?? 0;
+  if (!relationshipActive(rel, act)) return null; // not revealed yet
   if (!inst(rel.from) || !inst(rel.to)) return null;
   if (inst(rel.from).person.fake) return null; // a bridge never starts a line
 
@@ -404,11 +677,15 @@ export function getWaypoints(family, panel, relIndex) {
   let current = rel.to;
   let prevKey = keys[0];
   const seen = new Set([rel.from, rel.to]);
-  while (inst(current).person.fake) {
-    bridges.push(inst(current));
+  for (;;) {
+    const currentInst = inst(current);
+    // A hidden person is not in the panel, so the line simply stops there.
+    if (!currentInst || !currentInst.person.fake) break;
+    bridges.push(currentInst);
     const next = nextEdge(family, panel, current, prevKey);
     if (next === null) return null;
     const nextRel = family.relationships[next];
+    if (!relationshipActive(nextRel, act)) return null; // chain crosses a hidden link
     const other = nextRel.from === current ? nextRel.to : nextRel.from;
     if (seen.has(other)) return null;
     seen.add(other);
@@ -417,6 +694,7 @@ export function getWaypoints(family, panel, relIndex) {
     prevKey = key;
     current = other;
   }
+  if (!inst(current)) return null;
 
   // The chain is owned by its lowest-numbered relationship that starts at a
   // real person, so a chain written in either direction is drawn once.
@@ -424,6 +702,7 @@ export function getWaypoints(family, panel, relIndex) {
   let owner = Infinity;
   family.relationships.forEach((r, i) => {
     if (!inst(r.from)) return;
+    if (!relationshipActive(r, panel.act ?? 0)) return;
     if (keySet.has(edgeKey(family, panel, i)) && !inst(r.from).person.fake) {
       owner = Math.min(owner, i);
     }
@@ -750,7 +1029,7 @@ function esc(value) {
 // Draw one person's portraits and name plate. Each portrait is a nested <svg>
 // that shows just its cell of the shared sprite sheet, cropped to a square the
 // same way the old per-image `preserveAspectRatio="slice"` did.
-function renderNode(inst, cells, sprite) {
+function renderNode(inst, cells, sprite, act) {
   const person = inst.person;
   const cx = inst.x;
   const plateTop = inst.y + PHOTO_D - PHOTO_OVERLAP;
@@ -774,8 +1053,9 @@ function renderNode(inst, cells, sprite) {
       `fill="${COLORS.plate}" stroke="${COLORS.plateEdge}" stroke-width="1.5"/>`
   );
 
-  const primary = person.names[0] ?? person.id;
-  const aka = person.names.slice(1);
+  const names = visibleNames(person.names, act);
+  const primary = names[0]?.name ?? person.id;
+  const aka = names.slice(1).map((n) => n.name);
   const hasAka = aka.length > 0;
   const primaryY = plateTop + (hasAka ? 24 : 34);
   parts.push(
@@ -799,9 +1079,10 @@ function renderTreeLabels(layout) {
   const parts = [];
   for (const panel of layout.panels) {
     const { tree, center, y } = panel;
+    const label = visibleNames(tree.labels, panel.act ?? 0)[0]?.name ?? tree.id;
     parts.push(
       `<text x="${center}" y="${y - 14}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" ` +
-        `font-size="18" font-style="italic" fill="#6b563c">${esc(tree.label)}</text>`
+        `font-size="18" font-style="italic" fill="#6b563c">${esc(label)}</text>`
     );
   }
   return parts.join("\n");
@@ -900,6 +1181,7 @@ function renderTitle(family) {
 // It may be null (or have an empty `cells` map) when the sheet has not been
 // built yet; the tree then renders without portraits.
 export function renderSvg(family, layout, sprite) {
+  const act = layout.act ?? 0;
   const strokes = applyBridges(buildStrokes(family, layout));
   const nodes = [];
   const missing = new Set();
@@ -907,12 +1189,12 @@ export function renderSvg(family, layout, sprite) {
     for (const inst of panel.instances) {
       if (inst.person.fake) continue;
       const cells = [];
-      for (const name of inst.person.photos) {
-        const cell = sprite?.cells?.get(photoKey(name));
+      for (const photo of visiblePhotos(inst.person, act)) {
+        const cell = sprite?.cells?.get(photoKey(photo.name));
         if (cell) cells.push(cell);
-        else missing.add(name);
+        else missing.add(photo.name);
       }
-      nodes.push(renderNode(inst, cells, sprite));
+      nodes.push(renderNode(inst, cells, sprite, act));
     }
   }
   // Only warn when a sprite sheet was supplied but a specific portrait is
@@ -923,7 +1205,7 @@ export function renderSvg(family, layout, sprite) {
     );
   }
 
-  const realPeople = family.people.filter((p) => !p.fake).length;
+  const realPeople = family.people.filter((p) => !p.fake && isVisible(p, act)).length;
   const desc =
     (family.subtitle ? family.subtitle + ". " : "") +
     `Family tree diagram with ${realPeople} people.`;

@@ -77,7 +77,10 @@ async function checkReferences(yamlPath, cells) {
   }
   const referenced = new Set();
   for (const person of raw?.people ?? []) {
-    for (const name of person.photos ?? []) referenced.add(photoKey(name));
+    for (const photo of person.photos ?? []) {
+      const name = typeof photo === "string" ? photo : photo?.name;
+      if (name) referenced.add(photoKey(name));
+    }
   }
   const missing = [...referenced].filter((key) => !cells[key]);
   if (missing.length > 0) {

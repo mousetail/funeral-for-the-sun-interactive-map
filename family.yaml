@@ -1,6 +1,19 @@
 title: "Cerro Milagroso"
 subtitle: ""
 
+# Optional names for each act, shown on the slider next to the number (and in the
+# tooltip while dragging). Acts with no name here just show as "Act N".
+# Replace these placeholders with the real act names.
+acts:
+  1: "Outside the Hacienda"
+  2: "Kitchen & Dining Room"
+  3: "Patio"
+  4: "Cerre Milagraso"
+  5: "The River & Oil Field"
+  6: "Jungle"
+  7: "Coast"
+  8: "First Contact"
+
 relationshipTypes:
   marriage:
     label: "Marriage / Ixturhua"
@@ -19,102 +32,171 @@ relationshipTypes:
     color: "#8a8a8a"
     dashed: true
 
+# Trees are packed left to right in the order listed here (big and small trees
+# interleaved so they use the space efficiently). `priority` is separate: when a
+# character belongs to several trees, the highest-priority tree (1 is highest)
+# "claims" them, and a tree is only shown while it still contributes a character
+# no higher-priority tree has. So trees appear in the gaps as the act advances,
+# even though their horizontal position never depends on priority.
 trees:
   - id: acosta
     label: Acosta & Díaz
+    priority: 5
   - id: herrera
     label: Hererra & Santos
+    priority: 3
   - id: niktue-tockuiye
     label: Niktue & Tockuiye
+    priority: 6
   - id: solanor
-    label: "The False Solanors"
+    label:
+      - name: "The Solanors"
+        until: 7
+      - name: "The False Solanors"
+        act: 8
+    priority: 1
   - id: vallejo
     label: The Lone Priest
+    priority: 8
   - id: true-solanor
     label: "The True Solanors"
+    priority: 7
   - id: arango
     label: "The Arangos"
+    priority: 4
   - id: rutherford
-    label: "The Rutherford Family"
+    label: "The Rutherfords"
+    priority: 2
   - id: mendez
     label: Mendez
+    priority: 9
+
+# Reveal acts. A portrait carries the act it is first seen in, and a person is
+# on stage from their earliest portrait onward. Four things can be gated:
+#   - a portrait: `- {name: ..., act: N}`
+#   - a person with no portraits: `act: N` (also overrides all their portraits)
+#   - a tree membership: `trees: [{id: solanor, act: N}]`
+#   - a name: `names: [{name: ..., act: N, until: M}]` (`until` is the last act
+#     it is used; a name may also have only one of the two).
 people:
   # --- Generation 0 --------------------------------------------------------
   - id: taracko
     names: "Taracko Lilac Singer"
     trees: [solanor]
     generation: 0
-    photos: [taracko]
+    photos:
+      - name: taracko
+        act: 8
   - id: panfilo
     names: ["Panfílo Vascacelos"]
     generation: 0
     trees: [solanor]
-    photos: [panfilovasconcelos]
+    photos:
+      - name: panfilovasconcelos
+        act: 8
   - id: franco-true-sr
     names: ["Franco Solanor"]
     generation: 0
     trees: [true-solanor]
-    photos: [francosolanor(fake)]
+    photos:
+      - name: francosolanor(fake)
+        act: 8
   - id: efrain-vollejo
     names: ["Efraín Vallejo"]
     trees: [vallejo]
-    photos: ['efrainvallejo']
+    photos:
+      - name: efrainvallejo
+        act: 8
 
   # --- Generation 1 --------------------------------------------------------
   - id: xenacko
     names: ["Xenacko Red Actor"]
     generation: 1
     trees: [solanor]
-    photos: [xenacko(younger), xenacko(older)]
+    photos:
+      - name: xenacko(younger)
+        act: 8
+      - name: xenacko(older)
+        act: 8
   - id: tarsucui
     names: ["Tarsucui Red Actor"]
     generation: 1
     trees: [solanor]
-    photos: ["tarsicui(monster)", "tarsicui(older)", "tarsicui(younger)"]
+    photos:
+      - name: tarsicui(monster)
+        act: 8
+      - name: tarsicui(older)
+        act: 8
+      - name: tarsicui(younger)
+        act: 8
   - id: esteban
     names: ["Estaban Vasconcelos"]
     generation: 1
     trees: [solanor]
-    photos: ["estebanvasconcelos(younger)", "estebanvasconcelos(older)", "estebanvasconcelos(maya)"]
+    photos:
+      - name: estebanvasconcelos(younger)
+        act: 8
+      - name: estebanvasconcelos(older)
+        act: 8
+      - name: estebanvasconcelos(maya)
+        act: 8
   - id: hernando-zuniga
     names: ["Hernano Zúñiga"]
     generation: 1
     trees: [solanor]
-    photos: [hernandozuniga]
+    photos:
+      - name: hernandozuniga
+        act: 8
 
   - id: franco-true-jr
     names: ["Franco Solanor"]
     generation: 1
     trees: [true-solanor]
-    photos: ["francosegundosolanor(fake)"]
+    photos:
+      - name: francosegundosolanor(fake)
+        act: 8
   - id: velasco-arango-old
     names: ["Velasco Arango"]
     generation: 1
     trees: [arango]
-    photos: ["velascoarango(past)"]
+    photos:
+      - name: velascoarango(past)
+        act: 8
 
   - id: niktue
     names: ["Niktue Red Witness"]
     generation: 1
     trees: [niktue-tockuiye]
-    photos: [niktue(younger), niktue(older)]
+    photos:
+      - name: niktue(younger)
+        act: 8
+      - name: niktue(older)
+        act: 8
   - id: tockuiye
     names: [Tockuiye Red Singer]
     generation: 1
     trees: [niktue-tockuiye]
-    photos: [tockuiye(younger), tockuiye(older)]
+    photos:
+      - name: tockuiye(younger)
+        act: 8
+      - name: tockuiye(older)
+        act: 8
 
   # --- Generation 2 --------------------------------------------------------
   - id: racuixe
     names: ["Racuixe White Singer"]
     generation: 2
     trees: [solanor]
-    photos: [racuixe]
+    photos:
+      - name: racuixe
+        act: 8
   - id: xenacui
     names: ["Xenacui White Actor"]
     generation: 2
     trees: [solanor]
-    photos: [xenacui]
+    photos:
+      - name: xenacui
+        act: 8
 
   # Aural is Estaban and Tarsucui's child, but time travel leaves them many
   # generations apart. These nameless "fake" people are never drawn; they just
@@ -127,46 +209,67 @@ people:
     names: ["Franco Solanor II", "Franco Solanor"]
     generation: 2
     trees: [solanor]
-    photos: ["francovasconcelos(taraxan)", "francovasconcelos(spaniard)"]
+    photos:
+      - name: francovasconcelos(taraxan)
+        act: 8
+      - name: francovasconcelos(spaniard)
+        act: 8
 
   - id: isabel-zuniga
     names: ["Isabel Zúñiga"]
     generation: 2
     trees: [solanor]
-    photos: [isabelazuniga]
+    photos:
+      - name: isabelazuniga
+        act: 8
 
   - id: aural
     names: ["Aural Vascancelos"]
     generation: 4
     trees: [solanor]
-    photos: [auralvasconcelos(past), auralvasconcelos(kid), auralvasconcelos(young), auralvasconcelos, auralvasconceloscat]
+    photos:
+      - name: auralvasconcelos(past)
+        act: 8
+      - name: auralvasconcelos(kid)
+        act: 6
+      - name: auralvasconcelos(young)
+        act: 5
+      - name: auralvasconcelos
+        act: 3
+      - name: auralvasconceloscat
+        act: 3
 
   - id: aurelio
-    names: ["Aurelio White Witness", "Cedro"]
+    names: [{name: "Aurelio White Witness", act: 8}, {name: "Cedro", act: 3}]
     generation: 2
     trees: [solanor]
-    photos: ["aurelio(past)", "aureliovasconcelos(tree)"]
+    photos:
+      - name: aurelio(past)
+        act: 8
+      - name: aureliovasconcelos(tree)
+        act: 3
 
   - id: jose-arango-old
     names: ["José Arango"]
     generation: 2
     trees: [arango]
-    photos: [josearango(past)]
+    photos:
+      - name: josearango(past)
+        act: 8
   # --- Generation 3 --------------------------------------------------------
-  - id: estaban-esquivel
-    generation: 3
-    names: ["Estaban Esquivel"]
   - id: aural-bridge-3
     generation: 3
     trees: [solanor]
   - id: rosa-ramirez
     names: ["Rosa Ramirez"]
     generation: 3
-    photos: ["rosaramirez"]
+    photos:
+      - name: rosaramirez
+        act: 6
     trees: [solanor]
   - id: emiliano-arango
     names: ["Emiliano Arango"]
-    generation: 3
+    generation: 5
     photos: []
     trees: [arango]
   - id: arango-bridge
@@ -175,31 +278,44 @@ people:
   - id: franco3
     names: ["Franco Solanor III"]
     generation: 3
-    photos: ["francosolanorIII"]
+    photos:
+      - name: francosolanorIII
+        act: 8
     trees: [solanor]
 
   # --- Generation 4 --------------------------------------------------------
-  - id: federica-esquivel
   - id: jose-ordonez
     names: ["José Ordoñez"]
     generation: 4
     trees: [solanor]
-    photos: [joseordonez]
+    photos:
+      - name: joseordonez
+        act: 6
   - id: franco15
     names: ["Franco Solanor XV"]
     generation: 4
     trees: [solanor]
-    photos: [francosolanorsr]
+    photos:
+      - name: francosolanorsr
+        act: 3
   - id: carmen-santos
     names: ["Carmen Santos"]
     generation: 4
     trees: [herrera]
-    photos: [carmensantos(younger), carmensantos(older)]
+    photos:
+      - name: carmensantos(younger)
+        act: 6
+      - name: carmensantos(older)
+        act: 6
+      - name: carmensantos(bird)
+        act: 6
   - id: lucho-herrera
     names: ["Lucho Herrera"]
     generation: 4
     trees: [herrera]
-    photos: [luchoherrera]
+    photos:
+      - name: luchoherrera
+        act: 6
   - id: lucho-herrera-bridge-1
     generation: 4
     trees: [herrera]
@@ -207,39 +323,71 @@ people:
     names: ["Velasco Arango"]
     generation: 4
     trees: [arango]
-    photos: [velascoarango(young), velascoarango, velascoarango(old)]
+    photos:
+      - name: velascoarango(young)
+        act: 4
+      - name: velascoarango
+        act: 4
+      - name: velascoarango(old)
+        act: 5
 
   # --- Generation 5 --------------------------------------------------------
   - id: enrique-pasarello
     names: [Enrique Pasarello]
     trees: [mendez]
     generation: 5
-    photos: [enriquepasarello, enriquepasarello(old)]
+    photos:
+      - name: enriquepasarello
+        act: 4
+      - name: enriquepasarello(old)
+        act: 2
   - id: dayana-mendez
     names: [Dayana Mendez]
-    photos: [dayanamendez(young), dayanamendez]
+    photos:
+      - name: dayanamendez(young)
+        act: 5
+      - name: dayanamendez
+        act: 5
     trees: [mendez]
     generation: 5
   - id: joaquin-acosta
     names: ["Joaquin Acosta"]
     trees: [acosta]
-    photos: [joaquinacosta(young), joaquinacosta]
+    photos:
+      - name: joaquinacosta(young)
+        act: 4
+      - name: joaquinacosta
+        act: 4
     generation: 5
   - id: valeria-diaz
     names: ["Valeria Díaz"]
     trees: [acosta]
-    photos: [valeriadiaz(young), valeriadiaz]
+    photos:
+      - name: valeriadiaz(young)
+        act: 5
+      - name: valeriadiaz
+        act: 4
     generation: 5
   - id: amadis-herrera
     names: ["Amadis Herrera"]
     generation: 5
     trees: [herrera]
-    photos: [amadisherrera(young), amadisherrera, amadisherrera(old)]
+    photos:
+      - name: amadisherrera(young)
+        act: 5
+      - name: amadisherrera
+        act: 1
+      - name: amadisherrera(old)
+        act: 7
   - id: nicanor-perra
     names: ["Nicanor Perra"]
     generation: 5
     trees: [herrera]
-    photos: [padrenicanor, padrenicanor(older)]
+    photos:
+      - name: padrenicanor
+        act: 3
+      - name: padrenicanor(older)
+        act: 4
   - id: lucho-herrera-bridge-2
     generation: 5
     trees: [herrera]
@@ -247,81 +395,139 @@ people:
     names: ["Penelope Solanor"]
     generation: 5
     trees: [solanor, herrera]
-    photos: [penelopesolanor]
+    photos:
+      - name: penelopesolanor
+        act: 6
 
   - id: guerra
     names: ["Guerra Solanor"]
     generation: 5
     trees: [solanor]
-    photos: [guerrerosolanor]
+    photos:
+      - name: guerrerosolanor(teen)
+        act: 6
+      - name: guerrerosolanor
+        act: 4
 
   - id: marta
     names: ["Marta Ordóñez"]
     generation: 5
     trees: [solanor]
-    photos: [martaordoñez, MartaOrdonezTeen]
+    photos:
+      - name: martaordoñez
+        act: 3
+      - name: MartaOrdonezTeen
+        act: 6
 
   - id: franco16
-    names: ["Franco Solanor XVI"]
+    names:
+      - name: Franco Solanor
+        until: 4
+      - name: Franco Solanor XVI
+        act: 5
     generation: 5
-    photos: [francosolanor(teen), francosolanor(young), francosolanor]
+    photos:
+      - name: francosolanor(teen)
+        act: 6
+      - name: francosolanor(young)
+        act: 6
+      - name: francosolanor
+        act: 2
     trees: [solanor, arango]
   - id: serena-arango
     names: ["Serena Arango"]
     generation: 5
     trees: [solanor, arango]
-    photos: [serenaarango(kid), "serenaarango(old)", "serenaarango"]
+    photos:
+      - name: serenaarango(kid)
+        act: 4
+      - name: serenaarango(old)
+        act: 3
+      - name: serenaarango
+        act: 4
   - id: jose-arango
     names: [José Arango]
     generation: 5
     trees: [arango]
-    photos: [josearango]
+    photos:
+      - name: josearango
+        act: 6
   - id: albert-rutherford
     names: [Albert Rutherford]
     generation: 5
     trees: [rutherford]
-    photos: [albertrutherford]
+    photos:
+      - name: albertrutherford
+        act: 3
   - id: nicole-rutherford
     names: [Nicole Rutherford]
     generation: 5
     trees: [rutherford]
-    photos: [nicolerutherford]
+    photos:
+      - name: nicolerutherford
+        act: 6
 
   # --- Generation 6 --------------------------------------------------------
   - id: jose
     names: ["José Solanor"]
     generation: 6
     trees: [solanor]
-    photos: [josesolanor]
+    photos:
+      - name: josesolanorveryyoung
+        act: 3
+      - name: josesolanoryoung
+        act: 1
+      - name: josesolanor
+        act: 2
   - id: lazaro-herrera
     names: ["Lázaro Herrera"]
     generation: 6
-    trees: [rutherford, solanor, herrera]
-    photos: [lazaroherrera]
+    trees: [{id: rutherford, act: 4}, {id: solanor, act: 4}, herrera]
+    photos:
+      - name: lazaroherrera
+        act: 3
   - id: martha
     names: ["Marta Rutherford", "Marta Solanor"]
     generation: 6
-    trees: [solanor, rutherford, herrera]
-    photos: ["martasolanoryoung", "martasolanorteen", "martasolanor", ]
+    trees:
+      - solanor
+      - rutherford
+      - id: herrera
+        act: 4
+    photos:
+      - name: martasolanoryoung
+        act: 3
+      - name: martasolanorteen
+        act: 4
+      - name: martasolanor
+        act: 2
   - id: nate-rutherford
     names: ["Nate Rutherford"]
     generation: 6
-    trees: [rutherford]
-    photos: [naterutherford]
+    trees: [{id: solanor, act: 2}, rutherford]
+    photos:
+      - name: naterutherfordteen
+        act: 4
+      - name: naterutherford
+        act: 1
   - id: brian-rutherford
     names: [Brian Rutherford]
     generation: 6
     trees: [rutherford]
+    act: 7
     photos: []
   - id: johnny-rutherford
     names: ["Johnny Rutherford"]
     generation: 6
     trees: [rutherford]
-    photos: [johnnyrutherford]
+    photos:
+      - name: johnnyrutherford
+        act: 7
 
   - id: lucy-rutherford
     names: [Lucy Rutherford]
     generation: 6
+    act: 7
     trees: [rutherford]
     photos: []
 
@@ -329,63 +535,108 @@ people:
     names: ["Oscar Solanor"]
     generation: 6
     trees: [solanor, acosta, arango]
-    photos: [oscarsolanorbaby, oscarsolanoryoung, oscarsolanor]
+    photos:
+      - name: oscarsolanorbaby
+        act: 3
+      - name: oscarsolanoryoung
+        act: 1
+      - name: oscarsolanor
+        act: 1
 
   - id: carmen-acosta
     names: ["Carmen Acosta", "Carmelo Acosta"]
     generation: 6
     trees: [solanor, acosta]
-    photos: [carmenacosta(young), carmenacosta]
+    photos:
+      - name: carmenacosta(young)
+        act: 1
+      - name: carmenacosta
+        act: 8
 
   # --- Generation 7 --------------------------------------------------------
   - id: madeline-rutherford
-    names: ["Madeline Rutherford"]
+    names:
+      - name: Madeline
+        until: 2
+      - name: Madeline Rutherford
+        act: 3
     generation: 7
-    trees: [rutherford, solanor, herrera]
-    photos: [madeleinerutherford, madeleinerutherford(older)]
+    trees: [rutherford, solanor, {id: herrera, act: 4}]
+    act: 2
+    photos:
+      - name: madeleinerutherford
+        act: 5
+      - name: madeleinerutherford(older)
+        act: 7
 
   - id: eduardo
     names: ["Eduardo Rivera"]
     generation: 7
     trees: [rutherford, solanor, herrera]
-    photos: [eduardorivera]
+    photos:
+      - name: eduardorivera
+        act: 7
 
   - id: chiara
-    names: ["Chiara Rutherford"]
+    names:
+      - name: Chiara
+        until: 2
+      - name: Chiara Rutherford
+        act: 3
     generation: 7
     trees: [rutherford, solanor]
-    photos: [chiararutherford, chiararutherford(older)]
+    act: 2
+    photos:
+      - name: chiararutherford
+        act: 5
+      - name: chiararutherford(older)
+        act: 7
 
   - id: riley
     names: ["Riley Freeman"]
     generation: 7
     trees: [rutherford, solanor]
-    photos: [alexfreeman, alexfreeman(mustache)]
+    photos:
+      - name: alexfreeman
+        act: 7
+      - name: alexfreeman(mustache)
+        act: 7
 
   - id: cooper-rutherford
     names: ["Cooper Rutherford"]
     generation: 7
     trees: [rutherford]
     photos: []
+    act: 7
   - id: sophie-rutherford
     names: ["Sophie Rutherford"]
     generation: 7
     trees: [rutherford]
-    photos: [sophierutherford]
+    act: 7
+    photos:
+      - name: sophierutherford
+        act: 7
   - id: anna-carpentier
     names: ["Anna Carpentier"]
     generation: 7
     trees: [rutherford]
-    photos: [annacarpentier]
+    photos:
+      - name: annacarpentier
+        act: 7
 
   # --- Generation 8 --------------------------------------------------------
   - id: nayla
     names: ["Nayla Rivera"]
     generation: 8
     trees: [rutherford, solanor, herrera]
-    photos: [naylarivera]
+    photos:
+      - name: naylarivera
+        act: 7
 
 relationships:
+  # A connection with no `act` shows as soon as both of its people are on
+  # stage. A connection with an `act` stays hidden until the slider reaches it,
+  # even when both people are already visible.
   # --- Vasconcelos ---------------------------------------------------------
   - { type: parent,   from: panfilo,  to: esteban }
   - { type: parent,   from: taracko,  to: tarsucui }
@@ -443,13 +694,13 @@ relationships:
   - { type: parent, from: nicole-rutherford, to: johnny-rutherford}
   - { type: parent, from: brian-rutherford, to: cooper-rutherford}
   - { type: parent, from: johnny-rutherford, to: sophie-rutherford}
-  - { type: lovers,   from: martha,   to: lazaro-herrera }
+  - { type: lovers,   from: martha,   to: lazaro-herrera, act: 4 }
   - { type: marriage, from: martha,   to: nate-rutherford }
-  - { type: parent,   from: martha,   to: madeline-rutherford }
-  - { type: parent,   from: lazaro-herrera,   to: madeline-rutherford }
-  - { type: adoption, from: nate-rutherford,     to: madeline-rutherford }
-  - { type: parent,   from: martha,   to: chiara }
-  - { type: parent,   from: nate-rutherford,     to: chiara }
+  - { type: parent,   from: martha,   to: madeline-rutherford, act: 3 }
+  - { type: parent,   from: lazaro-herrera, to: madeline-rutherford, act: 4 }
+  - { type: adoption, from: nate-rutherford, to: madeline-rutherford, act: 4 }
+  - { type: parent,   from: martha,   to: chiara, act: 3 }
+  - { type: parent,   from: nate-rutherford, to: chiara, act: 4 }
   - { type: lovers,   from: chiara,   to: riley }
   - { type: lovers, from: sophie-rutherford, to: anna-carpentier}
 

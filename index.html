@@ -48,6 +48,18 @@
 
 <div class="readout" id="readout" aria-hidden="true">100%</div>
 
+<div class="act-control" id="act-control" role="group" aria-label="Act reveal slider">
+  <label for="act-slider">
+    <span>Act <output id="act-value" for="act-slider">1</output></span>
+    <span class="act-name" id="act-name"></span>
+  </label>
+  <div class="act-track" id="act-track">
+    <input type="range" id="act-slider" min="1" max="1" value="1" step="1"
+           aria-label="Act to reveal up to">
+    <div class="act-tip" id="act-tip" hidden></div>
+  </div>
+</div>
+
 <div class="controls" role="group" aria-label="Zoom and pan controls">
   <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
   <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
