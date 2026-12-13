@@ -27,7 +27,7 @@ const DEFAULT_PHOTO_DIR =
   "/home/mousetail/GodotPCKExplorer_1.6.0_native-console-linux-64/data/.godot/imported/portraits";
 const DEFAULT_OUT = path.join(ROOT, "public", "sprites");
 const DEFAULT_YAML = path.join(ROOT, "family.yaml");
-const DEFAULT_CELL = 512;
+const DEFAULT_CELL = 256;
 const MAX_SHEET_W = 4096; // widest sheet we will lay out
 
 function parseArgs(argv) {
