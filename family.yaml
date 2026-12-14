@@ -7,7 +7,7 @@ subtitle: ""
 acts:
   1: "Outside the Hacienda"
   2: "Kitchen & Dining Room"
-  3: "Patio"
+  3: "Courtyard"
   4: "Cerre Milagraso"
   5: "The River & Oil Field"
   6: "Jungle"
@@ -269,8 +269,9 @@ people:
     trees: [solanor]
   - id: emiliano-arango
     names: ["Emiliano Arango"]
-    generation: 5
+    generation: 3
     photos: []
+    act: 5
     trees: [arango]
   - id: arango-bridge
     generation: 3
