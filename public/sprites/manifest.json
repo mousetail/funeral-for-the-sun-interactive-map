@@ -1,1 +1,698 @@
-{"image":"sprite.png","cell":256,"width":4096,"height":2048,"cells":{"albertrutherford(young)":{"x":0,"y":0,"w":256,"h":256},"albertrutherford":{"x":256,"y":0,"w":256,"h":256},"alexfreeman(mustache)":{"x":512,"y":0,"w":256,"h":256},"alexfreeman":{"x":768,"y":0,"w":256,"h":256},"amadisherrera(old)":{"x":1024,"y":0,"w":256,"h":256},"amadisherrera(young)":{"x":1280,"y":0,"w":256,"h":256},"amadisherrera":{"x":1536,"y":0,"w":256,"h":256},"annacarpentier":{"x":1792,"y":0,"w":256,"h":256},"auralvasconcelos(kid)":{"x":2048,"y":0,"w":256,"h":256},"auralvasconcelos(past)":{"x":2304,"y":0,"w":256,"h":256},"auralvasconcelos(young)":{"x":2560,"y":0,"w":256,"h":256},"auralvasconcelos":{"x":2816,"y":0,"w":256,"h":256},"auralvasconceloscat":{"x":3072,"y":0,"w":256,"h":256},"aurelio(monster)":{"x":3328,"y":0,"w":256,"h":256},"aurelio(past)":{"x":3584,"y":0,"w":256,"h":256},"aureliovasconcelos(tree)":{"x":3840,"y":0,"w":256,"h":256},"boatsman":{"x":0,"y":256,"w":256,"h":256},"butterflylady":{"x":256,"y":256,"w":256,"h":256},"carmenacosta(young)":{"x":512,"y":256,"w":256,"h":256},"carmenacosta":{"x":768,"y":256,"w":256,"h":256},"carmenacostatoples":{"x":1024,"y":256,"w":256,"h":256},"carmensantos(bird)":{"x":1280,"y":256,"w":256,"h":256},"carmensantos(older)":{"x":1536,"y":256,"w":256,"h":256},"carmensantos(younger)":{"x":1792,"y":256,"w":256,"h":256},"chiararutherford(older)":{"x":2048,"y":256,"w":256,"h":256},"chiararutherford":{"x":2304,"y":256,"w":256,"h":256},"dayanamendez(young)":{"x":2560,"y":256,"w":256,"h":256},"dayanamendez":{"x":2816,"y":256,"w":256,"h":256},"eduardorivera":{"x":3072,"y":256,"w":256,"h":256},"efrainvallejo":{"x":3328,"y":256,"w":256,"h":256},"enriquepasarello(old)":{"x":3584,"y":256,"w":256,"h":256},"enriquepasarello(young)":{"x":3840,"y":256,"w":256,"h":256},"enriquepasarello":{"x":0,"y":512,"w":256,"h":256},"estebanvasconcelos(maya)":{"x":256,"y":512,"w":256,"h":256},"estebanvasconcelos(older)":{"x":512,"y":512,"w":256,"h":256},"estebanvasconcelos(younger)":{"x":768,"y":512,"w":256,"h":256},"francosegundosolanor(fake)":{"x":1024,"y":512,"w":256,"h":256},"francosolanor(fake)":{"x":1280,"y":512,"w":256,"h":256},"francosolanor(teen)":{"x":1536,"y":512,"w":256,"h":256},"francosolanor(young)":{"x":1792,"y":512,"w":256,"h":256},"francosolanor":{"x":2048,"y":512,"w":256,"h":256},"francosolanoriii":{"x":2304,"y":512,"w":256,"h":256},"francosolanorsr":{"x":2560,"y":512,"w":256,"h":256},"francovasconcelos(spaniard)":{"x":2816,"y":512,"w":256,"h":256},"francovasconcelos(taraxan)":{"x":3072,"y":512,"w":256,"h":256},"guerrerosolanor(teen)":{"x":3328,"y":512,"w":256,"h":256},"guerrerosolanor":{"x":3584,"y":512,"w":256,"h":256},"hernandozuniga":{"x":3840,"y":512,"w":256,"h":256},"isabelazuniga":{"x":0,"y":768,"w":256,"h":256},"itemnecklace":{"x":256,"y":768,"w":256,"h":256},"itemtorch":{"x":512,"y":768,"w":256,"h":256},"joaquinacosta(young)":{"x":768,"y":768,"w":256,"h":256},"joaquinacosta":{"x":1024,"y":768,"w":256,"h":256},"johnnyrutherford":{"x":1280,"y":768,"w":256,"h":256},"josearango(past)":{"x":1536,"y":768,"w":256,"h":256},"josearango":{"x":1792,"y":768,"w":256,"h":256},"joseordonez(kid)":{"x":2048,"y":768,"w":256,"h":256},"joseordonez":{"x":2304,"y":768,"w":256,"h":256},"josesolanor(younger)":{"x":2560,"y":768,"w":256,"h":256},"josesolanor":{"x":2816,"y":768,"w":256,"h":256},"josesolanorveryyoung":{"x":3072,"y":768,"w":256,"h":256},"josesolanoryoung":{"x":3328,"y":768,"w":256,"h":256},"lazaroherrera":{"x":3584,"y":768,"w":256,"h":256},"luchoherrera":{"x":3840,"y":768,"w":256,"h":256},"madeleinerutherford(older)":{"x":0,"y":1024,"w":256,"h":256},"madeleinerutherford":{"x":256,"y":1024,"w":256,"h":256},"martaordonezteen":{"x":512,"y":1024,"w":256,"h":256},"martaordoñez(monster)":{"x":768,"y":1024,"w":256,"h":256},"martaordoñez":{"x":1024,"y":1024,"w":256,"h":256},"martasolanor":{"x":1280,"y":1024,"w":256,"h":256},"martasolanornew":{"x":1536,"y":1024,"w":256,"h":256},"martasolanorteen":{"x":1792,"y":1024,"w":256,"h":256},"martasolanoryoung":{"x":2048,"y":1024,"w":256,"h":256},"naterutherford":{"x":2304,"y":1024,"w":256,"h":256},"naterutherfordteen":{"x":2560,"y":1024,"w":256,"h":256},"naylarivera(baby)":{"x":2816,"y":1024,"w":256,"h":256},"naylarivera":{"x":3072,"y":1024,"w":256,"h":256},"nicolerutherford":{"x":3328,"y":1024,"w":256,"h":256},"niktue(older)":{"x":3584,"y":1024,"w":256,"h":256},"niktue(younger)":{"x":3840,"y":1024,"w":256,"h":256},"oscarsolanor":{"x":0,"y":1280,"w":256,"h":256},"oscarsolanorbaby":{"x":256,"y":1280,"w":256,"h":256},"oscarsolanoryoung":{"x":512,"y":1280,"w":256,"h":256},"padrenicanor(older)":{"x":768,"y":1280,"w":256,"h":256},"padrenicanor":{"x":1024,"y":1280,"w":256,"h":256},"panfilovasconcelos":{"x":1280,"y":1280,"w":256,"h":256},"penelopesolanor":{"x":1536,"y":1280,"w":256,"h":256},"portraitcontainer":{"x":1792,"y":1280,"w":256,"h":256},"portraitshadow":{"x":2048,"y":1280,"w":256,"h":256},"postitnew":{"x":2304,"y":1280,"w":256,"h":256},"racuixe":{"x":2560,"y":1280,"w":256,"h":256},"rosaramirez":{"x":2816,"y":1280,"w":256,"h":256},"serenaarango(kid)":{"x":3072,"y":1280,"w":256,"h":256},"serenaarango(old)":{"x":3328,"y":1280,"w":256,"h":256},"serenaarango":{"x":3584,"y":1280,"w":256,"h":256},"serenarango":{"x":3840,"y":1280,"w":256,"h":256},"shadow":{"x":0,"y":1536,"w":256,"h":256},"sophierutherford":{"x":256,"y":1536,"w":256,"h":256},"talllady":{"x":512,"y":1536,"w":256,"h":256},"taracko":{"x":768,"y":1536,"w":256,"h":256},"tarsicui(monster)":{"x":1024,"y":1536,"w":256,"h":256},"tarsicui(older)":{"x":1280,"y":1536,"w":256,"h":256},"tarsicui(younger)":{"x":1536,"y":1536,"w":256,"h":256},"tockuiye(older)":{"x":1792,"y":1536,"w":256,"h":256},"tockuiye(younger)":{"x":2048,"y":1536,"w":256,"h":256},"valeriadiaz(young)":{"x":2304,"y":1536,"w":256,"h":256},"valeriadiaz":{"x":2560,"y":1536,"w":256,"h":256},"velascoarango(old)":{"x":2816,"y":1536,"w":256,"h":256},"velascoarango(past)":{"x":3072,"y":1536,"w":256,"h":256},"velascoarango(young)":{"x":3328,"y":1536,"w":256,"h":256},"velascoarango":{"x":3584,"y":1536,"w":256,"h":256},"xenacko(older)":{"x":3840,"y":1536,"w":256,"h":256},"xenacko(younger)":{"x":0,"y":1792,"w":256,"h":256},"xenacui":{"x":256,"y":1792,"w":256,"h":256},"youngjoseborderless":{"x":512,"y":1792,"w":256,"h":256}}}
+{
+ "image": "sprite.png",
+ "cell": 256,
+ "width": 4096,
+ "height": 2048,
+ "cells": {
+  "albertrutherford(young)": {
+   "x": 0,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "albertrutherford": {
+   "x": 256,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "alexfreeman(mustache)": {
+   "x": 512,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "alexfreeman": {
+   "x": 768,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "amadisherrera(old)": {
+   "x": 1024,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "amadisherrera(young)": {
+   "x": 1280,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "amadisherrera": {
+   "x": 1536,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "annacarpentier": {
+   "x": 1792,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "auralvasconcelos(kid)": {
+   "x": 2048,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "auralvasconcelos(past)": {
+   "x": 2304,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "auralvasconcelos(young)": {
+   "x": 2560,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "auralvasconcelos": {
+   "x": 2816,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "auralvasconceloscat": {
+   "x": 3072,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "aurelio(monster)": {
+   "x": 3328,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "aurelio(past)": {
+   "x": 3584,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "aureliovasconcelos(tree)": {
+   "x": 3840,
+   "y": 0,
+   "w": 256,
+   "h": 256
+  },
+  "boatsman": {
+   "x": 0,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "butterflylady": {
+   "x": 256,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "carmenacosta(young)": {
+   "x": 512,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "carmenacosta": {
+   "x": 768,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "carmenacostatoples": {
+   "x": 1024,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "carmensantos(bird)": {
+   "x": 1280,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "carmensantos(older)": {
+   "x": 1536,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "carmensantos(younger)": {
+   "x": 1792,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "chiararutherford(older)": {
+   "x": 2048,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "chiararutherford": {
+   "x": 2304,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "dayanamendez(young)": {
+   "x": 2560,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "dayanamendez": {
+   "x": 2816,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "eduardorivera": {
+   "x": 3072,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "efrainvallejo": {
+   "x": 3328,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "enriquepasarello(old)": {
+   "x": 3584,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "enriquepasarello(young)": {
+   "x": 3840,
+   "y": 256,
+   "w": 256,
+   "h": 256
+  },
+  "enriquepasarello": {
+   "x": 0,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "estebanvasconcelos(maya)": {
+   "x": 256,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "estebanvasconcelos(older)": {
+   "x": 512,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "estebanvasconcelos(younger)": {
+   "x": 768,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francosegundosolanor(fake)": {
+   "x": 1024,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francosolanor(fake)": {
+   "x": 1280,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francosolanor(teen)": {
+   "x": 1536,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francosolanor(young)": {
+   "x": 1792,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francosolanor": {
+   "x": 2048,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francosolanoriii": {
+   "x": 2304,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francosolanorsr": {
+   "x": 2560,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francovasconcelos(spaniard)": {
+   "x": 2816,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "francovasconcelos(taraxan)": {
+   "x": 3072,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "guerrerosolanor(teen)": {
+   "x": 3328,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "guerrerosolanor": {
+   "x": 3584,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "hernandozuniga": {
+   "x": 3840,
+   "y": 512,
+   "w": 256,
+   "h": 256
+  },
+  "isabelazuniga": {
+   "x": 0,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "itemnecklace": {
+   "x": 256,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "itemtorch": {
+   "x": 512,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "joaquinacosta(young)": {
+   "x": 768,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "joaquinacosta": {
+   "x": 1024,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "johnnyrutherford": {
+   "x": 1280,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "josearango(past)": {
+   "x": 1536,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "josearango": {
+   "x": 1792,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "joseordonez(kid)": {
+   "x": 2048,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "joseordonez": {
+   "x": 2304,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "josesolanor(younger)": {
+   "x": 2560,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "josesolanor": {
+   "x": 2816,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "josesolanorveryyoung": {
+   "x": 3072,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "josesolanoryoung": {
+   "x": 3328,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "lazaroherrera": {
+   "x": 3584,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "luchoherrera": {
+   "x": 3840,
+   "y": 768,
+   "w": 256,
+   "h": 256
+  },
+  "madeleinerutherford(older)": {
+   "x": 0,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "madeleinerutherford": {
+   "x": 256,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "martaordonezteen": {
+   "x": 512,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "martaordoñez(monster)": {
+   "x": 768,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "martaordoñez": {
+   "x": 1024,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "martasolanor": {
+   "x": 1280,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "martasolanornew": {
+   "x": 1536,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "martasolanorteen": {
+   "x": 1792,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "martasolanoryoung": {
+   "x": 2048,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "naterutherford": {
+   "x": 2304,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "naterutherfordteen": {
+   "x": 2560,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "naylarivera(baby)": {
+   "x": 2816,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "naylarivera": {
+   "x": 3072,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "nicolerutherford": {
+   "x": 3328,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "niktue(older)": {
+   "x": 3584,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "niktue(younger)": {
+   "x": 3840,
+   "y": 1024,
+   "w": 256,
+   "h": 256
+  },
+  "oscarsolanor": {
+   "x": 0,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "oscarsolanorbaby": {
+   "x": 256,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "oscarsolanoryoung": {
+   "x": 512,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "padrenicanor(older)": {
+   "x": 768,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "padrenicanor": {
+   "x": 1024,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "panfilovasconcelos": {
+   "x": 1280,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "penelopesolanor": {
+   "x": 1536,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "portraitcontainer": {
+   "x": 1792,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "portraitshadow": {
+   "x": 2048,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "postitnew": {
+   "x": 2304,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "racuixe": {
+   "x": 2560,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "rosaramirez": {
+   "x": 2816,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "serenaarango(kid)": {
+   "x": 3072,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "serenaarango(old)": {
+   "x": 3328,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "serenaarango": {
+   "x": 3584,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "serenarango": {
+   "x": 3840,
+   "y": 1280,
+   "w": 256,
+   "h": 256
+  },
+  "shadow": {
+   "x": 0,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "sophierutherford": {
+   "x": 256,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "talllady": {
+   "x": 512,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "taracko": {
+   "x": 768,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "tarsicui(monster)": {
+   "x": 1024,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "tarsicui(older)": {
+   "x": 1280,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "tarsicui(younger)": {
+   "x": 1536,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "tockuiye(older)": {
+   "x": 1792,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "tockuiye(younger)": {
+   "x": 2048,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "valeriadiaz(young)": {
+   "x": 2304,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "valeriadiaz": {
+   "x": 2560,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "velascoarango(old)": {
+   "x": 2816,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "velascoarango(past)": {
+   "x": 3072,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "velascoarango(young)": {
+   "x": 3328,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "velascoarango": {
+   "x": 3584,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "xenacko(older)": {
+   "x": 3840,
+   "y": 1536,
+   "w": 256,
+   "h": 256
+  },
+  "xenacko(younger)": {
+   "x": 0,
+   "y": 1792,
+   "w": 256,
+   "h": 256
+  },
+  "xenacui": {
+   "x": 256,
+   "y": 1792,
+   "w": 256,
+   "h": 256
+  },
+  "youngjoseborderless": {
+   "x": 512,
+   "y": 1792,
+   "w": 256,
+   "h": 256
+  }
+ }
+}

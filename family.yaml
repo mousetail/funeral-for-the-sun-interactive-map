@@ -3,7 +3,6 @@ subtitle: ""
 
 # Optional names for each act, shown on the slider next to the number (and in the
 # tooltip while dragging). Acts with no name here just show as "Act N".
-# Replace these placeholders with the real act names.
 acts:
   1: "Outside the Hacienda"
   2: "Kitchen & Dining Room"
@@ -123,22 +122,22 @@ people:
     generation: 1
     trees: [solanor]
     photos:
-      - name: tarsicui(monster)
+      - name: tarsicui(younger)
         act: 8
       - name: tarsicui(older)
         act: 8
-      - name: tarsicui(younger)
+      - name: tarsicui(monster)
         act: 8
   - id: esteban
     names: ["Estaban Vasconcelos", "Tipitayec"]
     generation: 1
     trees: [solanor]
     photos:
+      - name: estebanvasconcelos(maya)
+        act: 8
       - name: estebanvasconcelos(younger)
         act: 8
       - name: estebanvasconcelos(older)
-        act: 8
-      - name: estebanvasconcelos(maya)
         act: 8
   - id: hernando-zuniga
     names: ["Hernano Zúñiga"]
@@ -197,11 +196,6 @@ people:
     photos:
       - name: xenacui
         act: 8
-
-  # Aural is Estaban and Tarsucui's child, but time travel leaves them many
-  # generations apart. These nameless "fake" people are never drawn; they just
-  # reserve a clear column on each generation so the parent line can step down
-  # to Aural without crossing anyone.
   - id: aural-bridge-2
     generation: 2
     trees: [solanor]
@@ -293,6 +287,8 @@ people:
     generation: 4
     trees: [solanor]
     photos:
+      - name: joseordonez(kid)
+        act: 6
       - name: joseordonez
         act: 6
   - id: franco15
@@ -418,10 +414,10 @@ people:
     generation: 5
     trees: [solanor]
     photos:
-      - name: martaordoñez
-        act: 3
       - name: MartaOrdonezTeen
         act: 6
+      - name: martaordoñez
+        act: 3
 
   - id: franco16
     names:
@@ -546,6 +542,8 @@ people:
         act: 1
       - name: oscarsolanor
         act: 1
+      - name: martaordoñez(monster)
+        act: 1
 
   - id: carmen-acosta
     names: ["Carmen Acosta", "Carmelo Acosta"]
@@ -555,7 +553,7 @@ people:
       - name: carmenacosta(young)
         act: 1
       - name: carmenacosta
-        act: 8
+        act: 1
 
   # --- Generation 7 --------------------------------------------------------
   - id: madeline-rutherford
@@ -571,6 +569,8 @@ people:
       - name: madeleinerutherford
         act: 5
       - name: madeleinerutherford(older)
+        act: 7
+      - name: butterflylady
         act: 7
 
   - id: eduardo

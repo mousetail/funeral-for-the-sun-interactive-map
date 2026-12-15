@@ -150,7 +150,7 @@ async function main() {
   });
 
   const manifest = { image: "sprite.png", cell, width, height, cells };
-  await writeFile(path.join(out, "manifest.json"), JSON.stringify(manifest));
+  await writeFile(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 1));
 
   console.log(`Packed ${items.length} portraits from ${photos}`);
   console.log(`  sheet:    ${width} x ${height} (${cols} x ${rows} cells of ${cell}px)`);
