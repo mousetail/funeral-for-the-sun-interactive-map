@@ -1,57 +1,89 @@
+/// <reference types="vite/client" />
+
 // Browser entry point. Vite bundles this module and serves the page; the YAML
 // is imported as raw text (so editing it reloads the page with no build step)
 // and the portrait sprite sheet is fetched at runtime.
 
 import yamlText from "../family.yaml?raw";
-import { parseFamily, computeLayout, renderSvg, renderLegendHtml } from "./tree.js";
+import { parseFamily } from "./parse.js";
+import { computeLayout } from "./layout.js";
+import { renderSvg, renderLegendHtml } from "./render.js";
+import type { Sprite, SpriteCell } from "./render.js";
+import type { Layout } from "./layout.js";
 import "./style.css";
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Viewer {
+  resize: (width: number, height: number) => void;
+  reset: () => void;
+  fit: () => void;
+}
+
+interface SpriteManifest {
+  image: string;
+  width: number;
+  height: number;
+  cells: Record<string, SpriteCell>;
+}
+
+function requireElement<T extends HTMLElement>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (element === null) {
+    throw new Error("missing element: " + selector);
+  }
+  return element;
+}
 
 const family = parseFamily(yamlText);
 document.title = family.title;
 
-const actSlider = document.getElementById("act-slider");
-const actValue = document.getElementById("act-value");
-const actNameEl = document.getElementById("act-name");
-const actTip = document.getElementById("act-tip");
+const actSlider = document.querySelector<HTMLInputElement>("#act-slider");
+const actValue = document.querySelector<HTMLOutputElement>("#act-value");
+const actNameEl = document.querySelector<HTMLElement>("#act-name");
+const actTip = document.querySelector<HTMLElement>("#act-tip");
 
 // The name of an act, if one is defined for it.
-function actNameFor(value) {
-  return family.actNames?.get(value) ?? "";
+function actNameFor(value: number): string {
+  return family.actNames.get(value) ?? "";
 }
 
-function updateActLabel() {
+function updateActLabel(): void {
   if (actValue) actValue.textContent = String(act);
   if (actNameEl) actNameEl.textContent = actNameFor(act);
 }
 
 // The act is mirrored into the URL hash (e.g. "#act=2") so a point in the story
 // can be linked to and survives a reload.
-function actFromHash() {
+function actFromHash(): number | null {
   const raw = new URLSearchParams(location.hash.replace(/^#/, "")).get("act");
   const value = Number(raw);
   if (!Number.isInteger(value) || value < 1 || value > family.maxAct) return null;
   return value;
 }
 
-function writeActToHash() {
+function writeActToHash(): void {
   if (family.maxAct <= 1) return;
   try {
     history.replaceState(null, "", "#act=" + act);
-  } catch (error) { /* history unavailable */ }
+  } catch { /* history unavailable */ }
 }
 
 // Current act on the slider. Act 1 shows only characters and portraits tagged
 // with act 1; dragging right reveals later acts.
 let act = actFromHash() ?? 1;
-let sprite = null;
-let layout = computeLayout(family, { act, treeMargin: family.treeMargin });
-let viewer = null;
+let sprite: Sprite | null = null;
+let layout: Layout = computeLayout(family, { act, treeMargin: family.treeMargin });
+let viewer: Viewer | null = null;
 
 const spritePromise = loadSprite();
 
 // Load the sprite sheet manifest if it has been built. When it is missing the
 // tree still renders, just without portraits.
-async function loadSprite() {
+async function loadSprite(): Promise<Sprite | null> {
   try {
     const manifestUrl = new URL("sprites/manifest.json", document.baseURI);
     const response = await fetch(manifestUrl);
@@ -59,7 +91,7 @@ async function loadSprite() {
       console.warn("No sprite manifest found; run `npm run sprites` to build portraits.");
       return null;
     }
-    const manifest = await response.json();
+    const manifest: SpriteManifest = await response.json();
     return {
       url: new URL(manifest.image, manifestUrl).href,
       width: manifest.width,
@@ -75,9 +107,9 @@ async function loadSprite() {
 // Recompute the layout for the current act and repaint. The whole tree is
 // rebuilt because revealing an act both adds people and widens the portraits of
 // people already on stage, so the packing changes.
-function renderTree() {
+function renderTree(): void {
   layout = computeLayout(family, { act, treeMargin: family.treeMargin });
-  document.getElementById("canvas").innerHTML = renderSvg(family, layout, sprite);
+  requireElement<HTMLElement>("#canvas").innerHTML = renderSvg(family, layout, sprite);
   if (viewer) viewer.resize(layout.width, layout.height);
 }
 
@@ -85,7 +117,7 @@ function renderTree() {
 // Pan / zoom viewer
 // ---------------------------------------------------------------------------
 
-function setupViewer() {
+function setupViewer(): Viewer {
   "use strict";
 
   let CONTENT_W = layout.width;
@@ -94,10 +126,10 @@ function setupViewer() {
   const MAX_SCALE = 8;
   const MARGIN = 24;
 
-  const viewport = document.getElementById("viewport");
-  const canvas = document.getElementById("canvas");
-  const readout = document.getElementById("readout");
-  const hint = document.getElementById("hint");
+  const viewport = requireElement<HTMLElement>("#viewport");
+  const canvas = requireElement<HTMLElement>("#canvas");
+  const readout = requireElement<HTMLElement>("#readout");
+  const hint = requireElement<HTMLElement>("#hint");
 
   let scale = 1;
   let tx = 0;
@@ -107,11 +139,11 @@ function setupViewer() {
   // camera keeps its position relative to the content's centre.
   let fitMode = false;
 
-  function clampScale(value) {
+  function clampScale(value: number): number {
     return Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
   }
 
-  function apply() {
+  function apply(): void {
     canvas.style.transform =
       "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
     readout.textContent = Math.round(scale * 100) + "%";
@@ -119,14 +151,14 @@ function setupViewer() {
 
   // Centre the content in the viewport, so the tree opens on its middle rather
   // than its top-left corner.
-  function centerView() {
+  function centerView(): void {
     const vw = viewport.clientWidth;
     const vh = viewport.clientHeight;
     tx = (vw - CONTENT_W * scale) / 2;
     ty = (vh - CONTENT_H * scale) / 2;
   }
 
-  function reset() {
+  function reset(): void {
     scale = 1;
     fitMode = false;
     centerView();
@@ -135,8 +167,8 @@ function setupViewer() {
 
   // Vertical space at the bottom taken up by the act slider (plus a margin), so
   // a fitted tree never hides behind it.
-  function bottomInset() {
-    const control = document.getElementById("act-control");
+  function bottomInset(): number {
+    const control = document.querySelector<HTMLElement>("#act-control");
     if (!control) return 0;
     const rect = control.getBoundingClientRect();
     if (rect.height === 0) return 0;
@@ -144,7 +176,7 @@ function setupViewer() {
     return rect.height + gap + MARGIN;
   }
 
-  function fit() {
+  function fit(): void {
     const vw = viewport.clientWidth;
     const vh = viewport.clientHeight;
     const inset = bottomInset();
@@ -161,7 +193,7 @@ function setupViewer() {
   }
 
   // Zoom by a factor keeping the point (cx, cy) in viewport coordinates fixed.
-  function zoomAt(cx, cy, factor) {
+  function zoomAt(cx: number, cy: number, factor: number): void {
     const next = clampScale(scale * factor);
     if (next === scale) return;
     fitMode = false;
@@ -172,24 +204,24 @@ function setupViewer() {
     apply();
   }
 
-  function zoomCenter(factor) {
+  function zoomCenter(factor: number): void {
     zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, factor);
   }
 
   // --- Pointer panning and pinch zooming ---
-  const pointers = new Map();
+  const pointers = new Map<number, Point>();
   let pinchDist = 0;
-  let lastMid = null;
+  let lastMid: Point | null = null;
 
-  function pointerList() {
+  function pointerList(): Point[] {
     return Array.from(pointers.values());
   }
 
-  function distanceBetween(a, b) {
+  function distanceBetween(a: Point, b: Point): number {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
-  function midpointOf(a, b) {
+  function midpointOf(a: Point, b: Point): Point {
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   }
 
@@ -208,9 +240,9 @@ function setupViewer() {
   });
 
   viewport.addEventListener("pointermove", function (event) {
-    if (!pointers.has(event.pointerId)) return;
-    fitMode = false;
     const previous = pointers.get(event.pointerId);
+    if (previous === undefined) return;
+    fitMode = false;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
     if (pointers.size === 1) {
@@ -235,7 +267,7 @@ function setupViewer() {
     }
   });
 
-  function endPointer(event) {
+  function endPointer(event: PointerEvent): void {
     if (!pointers.has(event.pointerId)) return;
     pointers.delete(event.pointerId);
     if (pointers.size < 2) {
@@ -283,18 +315,18 @@ function setupViewer() {
   });
 
   // --- Buttons ---
-  document.getElementById("zoom-in").addEventListener("click", function () {
+  requireElement<HTMLElement>("#zoom-in").addEventListener("click", function () {
     zoomCenter(1.25);
   });
-  document.getElementById("zoom-out").addEventListener("click", function () {
+  requireElement<HTMLElement>("#zoom-out").addEventListener("click", function () {
     zoomCenter(1 / 1.25);
   });
-  document.getElementById("zoom-fit").addEventListener("click", fit);
-  document.getElementById("zoom-reset").addEventListener("click", reset);
+  requireElement<HTMLElement>("#zoom-fit").addEventListener("click", fit);
+  requireElement<HTMLElement>("#zoom-reset").addEventListener("click", reset);
 
   // --- Hint ---
   const hintTimer = window.setTimeout(hideHint, 7000);
-  function hideHint() {
+  function hideHint(): void {
     if (hint.classList.contains("hidden")) return;
     hint.classList.add("hidden");
     window.clearTimeout(hintTimer);
@@ -312,7 +344,7 @@ function setupViewer() {
     // fitted, re-fit the new tree; otherwise keep the camera anchored on the
     // content's centre (rather than its top-left corner) so the tree grows and
     // shrinks around the middle of the screen.
-    resize: function (width, height) {
+    resize: function (width: number, height: number): void {
       const oldW = CONTENT_W;
       const oldH = CONTENT_H;
       CONTENT_W = width;
@@ -336,52 +368,51 @@ function setupViewer() {
 
 // Wire up the bottom slider. When nothing is tagged with a later act there is
 // nothing to reveal, so the slider is shown disabled.
-function setupActSlider() {
-  if (!actSlider) return;
-  actSlider.min = "1";
-  actSlider.max = String(family.maxAct);
-  actSlider.value = String(act);
-  actSlider.disabled = family.maxAct <= 1;
+function setupActSlider(slider: HTMLInputElement): void {
+  slider.min = "1";
+  slider.max = String(family.maxAct);
+  slider.value = String(act);
+  slider.disabled = family.maxAct <= 1;
   updateActLabel();
   writeActToHash();
 
   // Tooltip that rides above the thumb while the slider is being moved.
-  let tipTimer = null;
-  function positionTip() {
+  let tipTimer: ReturnType<typeof setTimeout> | null = null;
+  function positionTip(): void {
     if (!actTip) return;
-    const min = Number(actSlider.min);
-    const max = Number(actSlider.max);
+    const min = Number(slider.min);
+    const max = Number(slider.max);
     const frac = max > min ? (act - min) / (max - min) : 0;
     const thumb = 22; // approximate native thumb width
-    actTip.style.left = thumb / 2 + frac * Math.max(0, actSlider.clientWidth - thumb) + "px";
+    actTip.style.left = thumb / 2 + frac * Math.max(0, slider.clientWidth - thumb) + "px";
   }
-  function showTip() {
+  function showTip(): void {
     if (!actTip) return;
     actTip.textContent = actNameFor(act) || "Act " + act;
     positionTip();
     actTip.hidden = false;
   }
-  function hideTip() {
+  function hideTip(): void {
     if (!actTip) return;
     actTip.hidden = true;
     if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
   }
 
-  actSlider.addEventListener("input", function () {
-    setAct(Number(actSlider.value));
+  slider.addEventListener("input", function () {
+    setAct(Number(slider.value));
     showTip();
     if (tipTimer) clearTimeout(tipTimer);
     tipTimer = setTimeout(hideTip, 1100);
   });
-  actSlider.addEventListener("pointerdown", showTip);
-  actSlider.addEventListener("pointerup", hideTip);
-  actSlider.addEventListener("pointercancel", hideTip);
-  actSlider.addEventListener("blur", hideTip);
+  slider.addEventListener("pointerdown", showTip);
+  slider.addEventListener("pointerup", hideTip);
+  slider.addEventListener("pointercancel", hideTip);
+  slider.addEventListener("blur", hideTip);
   window.addEventListener("resize", positionTip);
 }
 
 // Apply a new act everywhere it is shown: the tree, the slider, the URL hash.
-function setAct(next) {
+function setAct(next: number): void {
   act = next;
   if (actSlider) actSlider.value = String(act);
   updateActLabel();
@@ -397,11 +428,11 @@ const ACK_KEY = "family-tree:spoiler-acknowledged";
 
 // Draw the tree straight away (without portraits), then swap the portraits in
 // once the sprite sheet has finished loading.
-function start() {
-  document.getElementById("legend-slot").innerHTML = renderLegendHtml(family);
+function start(): void {
+  requireElement<HTMLElement>("#legend-slot").innerHTML = renderLegendHtml(family);
   renderTree();
   viewer = setupViewer();
-  setupActSlider();
+  if (actSlider) setupActSlider(actSlider);
   // Keep the view in sync when the hash changes (back/forward, edited URL).
   window.addEventListener("hashchange", function () {
     const next = actFromHash();
@@ -415,9 +446,9 @@ function start() {
   });
 }
 
-const gate = document.getElementById("spoiler-gate");
-const gateCheck = document.getElementById("spoiler-check");
-const gateContinue = document.getElementById("spoiler-continue");
+const gate = requireElement<HTMLElement>("#spoiler-gate");
+const gateCheck = requireElement<HTMLInputElement>("#spoiler-check");
+const gateContinue = requireElement<HTMLButtonElement>("#spoiler-continue");
 
 gateCheck.addEventListener("change", function () {
   gateContinue.disabled = !gateCheck.checked;
@@ -426,7 +457,7 @@ gateCheck.addEventListener("change", function () {
 gateContinue.addEventListener("click", function () {
   try {
     localStorage.setItem(ACK_KEY, "1");
-  } catch (error) { /* storage unavailable */ }
+  } catch { /* storage unavailable */ }
   gate.hidden = true;
   start();
 });

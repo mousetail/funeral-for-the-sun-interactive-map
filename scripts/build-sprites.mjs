@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { load as parseYaml } from "js-yaml";
-import { baseNameOf, photoKey } from "../src/tree.js";
+import { baseNameOf, photoKey } from "../src/photos.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..");
