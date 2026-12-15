@@ -26,7 +26,14 @@ function requireElement<T extends HTMLElement>(selector: string): T {
   return element;
 }
 
-export function setupViewer(contentW: number, contentH: number): Viewer {
+// A tap (a press and release with no meaningful movement) on a node calls
+// `onNodeClick` with that person's id; a tap on empty space calls it with null,
+// so the caller can close an open panel. A drag never counts as a tap.
+export function setupViewer(
+  contentW: number,
+  contentH: number,
+  onNodeClick: ((personId: string | null) => void) | null = null
+): Viewer {
   const viewport = requireElement<HTMLElement>("#viewport");
   const canvas = requireElement<HTMLElement>("#canvas");
   const readout = requireElement<HTMLElement>("#readout");
@@ -89,6 +96,12 @@ export function setupViewer(contentW: number, contentH: number): Viewer {
   const pointers = new Map<number, Point>();
   let pinchDist = 0;
   let lastMid: Point | null = null;
+  // Tap detection: where the gesture started and whether it has moved enough to
+  // count as a drag rather than a click.
+  const TAP_SLOP = 5;
+  let downX = 0;
+  let downY = 0;
+  let moved = false;
 
   function pointerList(): Point[] {
     return Array.from(pointers.values());
@@ -108,6 +121,9 @@ export function setupViewer(contentW: number, contentH: number): Viewer {
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 1) {
       viewport.classList.add("dragging");
+      downX = event.clientX;
+      downY = event.clientY;
+      moved = false;
     } else if (pointers.size === 2) {
       const pair = pointerList();
       const a = pair[0];
@@ -126,6 +142,9 @@ export function setupViewer(contentW: number, contentH: number): Viewer {
     // Any pointer movement leaves fit mode, even a pinch that does not pan.
     camera = clearFit(camera);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (Math.hypot(event.clientX - downX, event.clientY - downY) > TAP_SLOP) {
+      moved = true;
+    }
 
     if (pointers.size === 1) {
       camera = panByCamera(camera, event.clientX - previous.x, event.clientY - previous.y);
@@ -162,8 +181,26 @@ export function setupViewer(contentW: number, contentH: number): Viewer {
     }
   }
 
-  viewport.addEventListener("pointerup", endPointer);
+  viewport.addEventListener("pointerup", function (event) {
+    const isTap = !moved && pointers.size === 1;
+    endPointer(event);
+    if (!isTap || onNodeClick === null) return;
+    const target = document.elementFromPoint(event.clientX, event.clientY);
+    const node = target?.closest("[data-person-id]") ?? null;
+    onNodeClick(node?.getAttribute("data-person-id") ?? null);
+  });
   viewport.addEventListener("pointercancel", endPointer);
+
+  // A focused node opens its sidebar on Enter or Space, matching the click.
+  viewport.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if (onNodeClick === null) return;
+    const active = document.activeElement;
+    const id = active instanceof Element ? active.getAttribute("data-person-id") : null;
+    if (id === null) return;
+    event.preventDefault();
+    onNodeClick(id);
+  });
 
   // --- Wheel zoom, anchored at the cursor ---
   viewport.addEventListener("wheel", function (event) {

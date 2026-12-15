@@ -16,7 +16,7 @@ import {
   BUS_STAGGER,
 } from "./geometry.js";
 import type { Point } from "./geometry.js";
-import { RELATIONSHIP_PRIORITY } from "./relationship-types.js";
+import { RELATIONSHIP_PRIORITY, isTreeRelationshipType } from "./relationship-types.js";
 import type { RelationshipTypeId } from "./relationship-types.js";
 import type { Family, Relationship } from "./parse.js";
 import type { Layout } from "./layout.js";
@@ -146,6 +146,8 @@ export function buildStrokes(family: Family, layout: Layout): Stroke[] {
     // 1. Every relationship that owns a line, as a list of stops.
     const paths: Path[] = [];
     family.relationships.forEach((rel, i) => {
+      // Sidebar-only types (e.g. "killed") are never drawn on the tree.
+      if (!isTreeRelationshipType(rel.type)) return;
       const wp = getWaypoints(family, panel, i);
       if (wp) paths.push({ rel, stops: [wp.start, ...wp.waypoints, wp.end], segments: [] });
     });

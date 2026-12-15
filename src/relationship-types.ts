@@ -9,6 +9,7 @@ export const RELATIONSHIP_TYPES = [
   "ancestors",
   "lovers",
   "marriage",
+  "killed",
 ] as const;
 
 export type RelationshipTypeId = (typeof RELATIONSHIP_TYPES)[number];
@@ -29,7 +30,29 @@ export const RELATIONSHIP_PRIORITY: Record<RelationshipTypeId, number> = {
   ancestors: 2,
   lovers: 3,
   marriage: 4,
+  killed: 5,
 };
+
+// Relationship types that are shown only in a person's sidebar, never drawn on
+// the tree itself. "killed" would clutter the tree and reads better as a
+// character detail, so it lives only in the sidebar.
+export const SIDEBAR_ONLY_TYPES: ReadonlySet<RelationshipTypeId> = new Set([
+  "killed",
+]);
+
+// Relationship types whose direction matters (from -> to). The sidebar draws
+// them with an arrowhead; the tree ignores direction entirely.
+export const DIRECTIONAL_TYPES: ReadonlySet<RelationshipTypeId> = new Set([
+  "parent",
+  "adoption",
+  "ancestors",
+  "killed",
+]);
+
+// Whether a type is drawn on the tree (as opposed to only in the sidebar).
+export function isTreeRelationshipType(id: RelationshipTypeId): boolean {
+  return !SIDEBAR_ONLY_TYPES.has(id);
+}
 
 // Styling for a type the YAML does not describe: a neutral grey line labelled
 // with the type id.

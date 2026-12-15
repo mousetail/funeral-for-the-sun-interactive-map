@@ -37,14 +37,22 @@ export function isVisible(person: Person, act: number): boolean {
   return !person.fake && person.act <= act;
 }
 
-// The real people a bridge's chain connects to, walking out through bridges
-// only. Used to tell whether a bridge is actually needed at this act.
-function bridgeRealEnds(family: Family, bridgeId: string, act: number): Set<string> {
+// The real people reachable from `startId` by walking out through bridges only,
+// following relationships active at `act` and never returning to `excludeId`.
+// Used to tell whether a bridge is actually needed at this act, and by the
+// sidebar to collapse a bridge chain back to the real people it connects.
+export function realEndsThroughBridges(
+  family: Family,
+  startId: string,
+  excludeId: string,
+  act: number
+): string[] {
   const ends = new Set<string>();
-  const seen = new Set<string>([bridgeId]);
-  const stack: string[] = [bridgeId];
+  const seen = new Set<string>([startId, excludeId]);
+  const stack: string[] = [startId];
   while (stack.length > 0) {
     const cur = stack.pop();
+    if (cur === undefined) continue;
     for (const rel of family.relationships) {
       if (!relationshipActive(rel, act)) continue;
       const other = rel.from === cur ? rel.to : rel.to === cur ? rel.from : null;
@@ -55,7 +63,13 @@ function bridgeRealEnds(family: Family, bridgeId: string, act: number): Set<stri
       else ends.add(other);
     }
   }
-  return ends;
+  return [...ends];
+}
+
+// The real people a bridge's chain connects to, walking out through bridges
+// only.
+function bridgeRealEnds(family: Family, bridgeId: string, act: number): Set<string> {
+  return new Set(realEndsThroughBridges(family, bridgeId, bridgeId, act));
 }
 
 // A bridge only deserves a column (and a row) in `treeId` when it routes a line

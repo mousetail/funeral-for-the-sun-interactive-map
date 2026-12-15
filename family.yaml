@@ -30,6 +30,11 @@ relationshipTypes:
     label: "Ancestors (unknown generations)"
     color: "#8a8a8a"
     dashed: true
+  # "killed" is directional (from killer to victim) and is shown only in a
+  # person's sidebar, never on the tree itself.
+  killed:
+    label: "Killed"
+    color: "#b03030"
 
 # Trees are packed left to right in the order listed here (big and small trees
 # interleaved so they use the space efficiently). `priority` is separate: when a
@@ -86,6 +91,9 @@ people:
     photos:
       - name: taracko
         act: 8
+    facts:
+      - Mostly known as Tarsucui's father, seems generally opposed to the Spanish infiltration, but
+        trusts Tarsucui to take care of it.
   - id: panfilo
     names: ["Panfílo Vascacelos"]
     generation: 0
@@ -93,6 +101,8 @@ people:
     photos:
       - name: panfilovasconcelos
         act: 8
+    facts:
+      - Panfilo is a doctor
   - id: franco-true-sr
     names: ["Franco Solanor"]
     generation: 0
@@ -100,7 +110,9 @@ people:
     photos:
       - name: francosolanor(fake)
         act: 8
-  - id: efrain-vollejo
+    facts:
+      - The name sake of of the Solanors. Dies of unknown disease.
+  - id: efrain-vallejo
     names: ["Efraín Vallejo"]
     trees: [vallejo]
     photos:
@@ -128,6 +140,7 @@ people:
         act: 8
       - name: tarsicui(monster)
         act: 8
+    facts:
   - id: esteban
     names: ["Estaban Vasconcelos", "Tipitayec"]
     generation: 1
@@ -139,6 +152,8 @@ people:
         act: 8
       - name: estebanvasconcelos(older)
         act: 8
+    facts:
+      - Mentions having a brother who wanted to be a taylor but died in a war
   - id: hernando-zuniga
     names: ["Hernano Zúñiga"]
     generation: 1
@@ -196,6 +211,8 @@ people:
     photos:
       - name: xenacui
         act: 8
+    facts:
+      - Can not be a king because of being an Actor while according to the sequence the next king should be a witness
   - id: aural-bridge-2
     generation: 2
     trees: [solanor]
@@ -323,6 +340,8 @@ people:
     names: ["Velasco Arango"]
     generation: 4
     trees: [arango]
+    facts:
+      - "Was foreman for Rutherford Oil, and later became mayor."
     photos:
       - name: velascoarango(young)
         act: 4
@@ -343,6 +362,8 @@ people:
         act: 2
   - id: dayana-mendez
     names: [Dayana Mendez]
+    facts:
+      - "The newspaper mentions a Migdala Mendez; it is unclear whether this is Dayana's daughter, mother, sister, or someone entirely unrelated."
     photos:
       - name: dayanamendez(young)
         act: 5
@@ -398,6 +419,8 @@ people:
     photos:
       - name: penelopesolanor
         act: 6
+    facts:
+      - Claims Lucho is "not her first" fling.
 
   - id: guerra
     names: ["Guerra Solanor"]
@@ -534,7 +557,9 @@ people:
   - id: oscar
     names: ["Oscar Solanor"]
     generation: 6
-    trees: [solanor, acosta, arango]
+    trees: [solanor, acosta]
+    facts:
+      - "Actively protested against the regime, including being arrested several times."
     photos:
       - name: oscarsolanorbaby
         act: 3
@@ -634,6 +659,8 @@ people:
     generation: 8
     trees: [rutherford, solanor, herrera]
     photos:
+      - name: naylarivera(baby)
+        act: 7
       - name: naylarivera
         act: 7
 
@@ -739,3 +766,30 @@ relationships:
   - { type: ancestors, from: arango-bridge, to: velasco-arango}
   - { type: parent, from: velasco-arango, to: jose-arango}
   - { type: parent, from: velasco-arango, to: serena-arango}
+
+  # -- Killed (sidebar only) --
+  # Directional: `from` is the killer, `to` is the victim. Shown only in a
+  # person's sidebar, never on the tree.
+  - { type: killed, from: jose, to: aural }
+  - { type: killed, from: jose-arango-old, to: isabel-zuniga }
+  - { type: killed, from: velasco-arango-old, to: taracko }
+  - { type: killed, from: tarsucui, to: jose-arango-old }
+  - { type: killed, from: tarsucui, to: hernando-zuniga }
+  - { type: killed, from: taracko, to: esteban }
+  - { type: killed, from: efrain-vallejo, to: racuixe }
+  - { type: killed, from: taracko, to: efrain-vallejo }
+  - { type: killed, from: franco2, to: tarsucui }
+  - { type: killed, from: jose-arango, to: penelope }
+  - { type: killed, from: jose-arango, to: lucho-herrera }
+  - { type: killed, from: carmen-santos, to: jose-arango }
+  - { type: killed, from: valeria-diaz, to: marta }
+  - { type: killed, from: jose, to: lazaro-herrera }
+  - { type: killed, from: guerra, to: enrique-pasarello }
+  - { type: killed, from: oscar, to: nate-rutherford}
+  - { type: killed, from: oscar, to: jose}
+  - { type: killed, from: jose, to: carmen-acosta}
+  - { type: killed, from: jose, to: aural}
+  - { type: killed, from: franco16, to: oscar}
+  - { type: killed, from: tockuiye, to: velasco-arango-old }
+  - { type: killed, from: velasco-arango-old, to: tockuiye }
+  - { type: killed, from: hernando-zuniga, to: niktue }

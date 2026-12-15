@@ -54,6 +54,8 @@ export interface Person {
   order: number;
   trees: TreeMembership[];
   photos: Photo[];
+  // Free-form trivia shown in the person's sidebar. Order is preserved.
+  facts: string[];
   // The act the person appears on stage: their explicit `act`, else the act of
   // their earliest portrait, else Infinity (a person with neither is never
   // drawn).
@@ -179,6 +181,19 @@ function normalizePhotos(photos: unknown): Photo[] {
   return out;
 }
 
+// Turn a `facts` value into a list of non-empty strings. A bare string is
+// accepted as a single fact, so a one-line entry stays terse.
+function normalizeFacts(facts: unknown): string[] {
+  const list: unknown[] = typeof facts === "string" ? [facts] : asArray(facts);
+  const out: string[] = [];
+  for (const entry of list) {
+    if (typeof entry !== "string") continue;
+    const text = entry.trim();
+    if (text) out.push(text);
+  }
+  return out;
+}
+
 // Turn an `acts` value into a Map of act number -> name. Accepts either a list
 // of { act, name } objects or a plain mapping { 1: "Prologue", ... }. Acts with
 // no name fall back to "Act N" in the UI.
@@ -290,6 +305,7 @@ export function normalizeFamily(raw: unknown): Family {
       order: asFiniteNumber(person.order) ?? index,
       trees,
       photos: normalizePhotos(person.photos),
+      facts: normalizeFacts(person.facts),
       // Optional per-person act: the act the character themself appears in. It
       // does not affect when their portraits are revealed, so a character can
       // be on stage with no pictures until those acts are reached.
@@ -369,6 +385,7 @@ export function normalizeFamily(raw: unknown): Family {
     order: person.order,
     trees: person.trees.map((m): TreeMembership => ({ id: m.id, act: m.act ?? 1 })),
     photos: person.photos,
+    facts: person.facts,
     act: person.act ?? earliestPhotoAct(person.photos) ?? Infinity,
   }));
   const personById = new Map<string, Person>(people.map((p): [string, Person] => [p.id, p]));

@@ -15,6 +15,7 @@ import type { Viewer } from "./viewer.js";
 import { setupActSlider } from "./actSlider.js";
 import type { ActSlider } from "./actSlider.js";
 import { setupGate } from "./gate.js";
+import { setupSidebar } from "./sidebar.js";
 import "./style.css";
 
 function requireElement<T extends HTMLElement>(selector: string): T {
@@ -27,6 +28,21 @@ function requireElement<T extends HTMLElement>(selector: string): T {
 
 const family = parseFamily(yamlText);
 document.title = family.title;
+
+// The person sidebar. It shows a person's whole profile (every relationship and
+// fact), but its portraits follow the act slider, so it is refreshed when the
+// act changes or the portrait sheet finishes loading.
+const sidebar = setupSidebar({
+  family,
+  panel: requireElement<HTMLElement>("#person-panel"),
+  body: requireElement<HTMLElement>("#person-panel-body"),
+  closeButton: requireElement<HTMLElement>("#person-panel-close"),
+  getSprite: function () { return sprite; },
+  getAct: function () { return act; },
+  onOpenChange: function (open) {
+    document.body.classList.toggle("panel-open", open);
+  },
+});
 
 const actSliderEl = requireElement<HTMLInputElement>("#act-slider");
 const actValue = requireElement<HTMLOutputElement>("#act-value");
@@ -103,6 +119,7 @@ function setAct(next: number): void {
   if (slider) slider.setAct(act);
   writeActToHash();
   renderTree();
+  sidebar.refresh();
 }
 
 // Draw the tree straight away (without portraits), then swap the portraits in
@@ -110,7 +127,10 @@ function setAct(next: number): void {
 function start(): void {
   requireElement<HTMLElement>("#legend-slot").innerHTML = renderLegendHtml(family);
   const layout = renderTree();
-  viewer = setupViewer(layout.width, layout.height);
+  viewer = setupViewer(layout.width, layout.height, function (personId) {
+    if (personId === null) sidebar.close();
+    else sidebar.open(personId);
+  });
   if (actSliderEl) {
     slider = setupActSlider({
       slider: actSliderEl,
@@ -133,6 +153,7 @@ function start(): void {
     if (loaded) {
       sprite = loaded;
       renderTree();
+      sidebar.refresh();
     }
   });
 }

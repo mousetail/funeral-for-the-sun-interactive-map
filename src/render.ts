@@ -11,10 +11,11 @@ import { photoKey } from "./photos.js";
 import { buildStrokes } from "./strokes.js";
 import type { Stroke } from "./strokes.js";
 import { applyBridges } from "./crossings.js";
+import { RELATIONSHIP_TYPES, isTreeRelationshipType } from "./relationship-types.js";
 import type { Family } from "./parse.js";
 import type { Instance, Layout } from "./layout.js";
 
-const COLORS = {
+export const COLORS = {
   page: "#f6efe1",
   ink: "#3a2417",
   plate: "#4a2f1d",
@@ -47,7 +48,7 @@ export type SpriteManifest = Omit<Sprite, "url" | "cells"> & {
   cells: Record<string, SpriteCell>;
 };
 
-function esc(value: string): string {
+export function esc(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -71,6 +72,19 @@ function renderNode(
   const plateX = cx - inst.width / 2;
   const parts: string[] = [];
 
+  const names = visibleNames(person.names, act);
+  const primary = names[0]?.name ?? person.id;
+  const aka = names.slice(1).map((n) => n.name);
+  const hasAka = aka.length > 0;
+
+  // A transparent hit area covering the whole node, so a click anywhere on the
+  // portraits or the plate opens the person's sidebar. It sits behind the
+  // visible parts, which capture their own clicks but belong to the same group.
+  parts.push(
+    `<rect class="node-hit" x="${plateX}" y="${inst.y}" width="${inst.width}" ` +
+      `height="${PHOTO_D - PHOTO_OVERLAP + PLATE_H}" fill="transparent"/>`
+  );
+
   let x = cx - (cells.length * PHOTO_D) / 2;
 
   if (sprite !== null) {
@@ -86,14 +100,10 @@ function renderNode(
   }
 
   parts.push(
-    `<rect x="${plateX}" y="${plateTop}" width="${inst.width}" height="${PLATE_H}" rx="9" ` +
+    `<rect class="node-plate" x="${plateX}" y="${plateTop}" width="${inst.width}" height="${PLATE_H}" rx="9" ` +
       `fill="${COLORS.plate}" stroke="${COLORS.plateEdge}" stroke-width="1.5"/>`
   );
 
-  const names = visibleNames(person.names, act);
-  const primary = names[0]?.name ?? person.id;
-  const aka = names.slice(1).map((n) => n.name);
-  const hasAka = aka.length > 0;
   const primaryY = plateTop + (hasAka ? 24 : 34);
   parts.push(
     `<text class="node-name" x="${cx}" y="${primaryY}" text-anchor="middle" ` +
@@ -106,7 +116,10 @@ function renderNode(
     );
   }
 
-  return parts.join("\n");
+  return (
+    `<g class="node" data-person-id="${esc(person.id)}" role="button" tabindex="0" ` +
+      `aria-label="${esc(primary)}">\n${parts.join("\n")}\n</g>`
+  );
 }
 
 // Trees get no background band: they are packed tightly enough that their
@@ -127,7 +140,7 @@ function renderTreeLabels(layout: Layout): string {
 
 // Render a polyline as a path whose interior corners are rounded with circular
 // arcs of the given radius (clamped to half the shorter adjacent segment).
-function polylinePath(points: Point[], radius: number): string {
+export function polylinePath(points: Point[], radius: number): string {
   const first = points[0];
   if (first === undefined || points.length < 2) return "";
   let d = `M ${first.x.toFixed(1)} ${first.y.toFixed(1)}`;
@@ -172,8 +185,10 @@ function renderLines(strokes: Stroke[]): string {
 
 // The legend is plain HTML, injected into the page by the browser entry point.
 export function renderLegendHtml(family: Family): string {
-  const entries = Object.entries(family.relationshipTypes);
-  const rows = entries.map(([, style]) => {
+  // Only the types drawn on the tree appear in the legend; sidebar-only types
+  // (e.g. "killed") are described in the sidebar itself.
+  const rows = RELATIONSHIP_TYPES.filter(isTreeRelationshipType).map((id) => {
+    const style = family.relationshipTypes[id];
     const dash = style.dashed ? ` stroke-dasharray="2 7" stroke-linecap="round"` : ` stroke-linecap="round"`;
     return `    <li class="legend-item">
 ` +
