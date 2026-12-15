@@ -130,7 +130,7 @@ people:
       - name: tarsicui(younger)
         act: 8
   - id: esteban
-    names: ["Estaban Vasconcelos"]
+    names: ["Estaban Vasconcelos", "Tipitayec"]
     generation: 1
     trees: [solanor]
     photos:
@@ -224,7 +224,10 @@ people:
         act: 8
 
   - id: aural
-    names: ["Aural Vascancelos"]
+    names:
+      - "Aural Vasconcelos"
+      - { name: "Aural White Witness", act: 8}
+      - "Laura the cat"
     generation: 4
     trees: [solanor]
     photos:
