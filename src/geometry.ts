@@ -1,6 +1,13 @@
 // Node geometry (in SVG user units), shared by the layout, relationship and
 // rendering modules.
 
+// A point in SVG user units. Shared by the layout, relationship and rendering
+// modules so they all speak the same coordinate type.
+export interface Point {
+  x: number;
+  y: number;
+}
+
 const NODE_W = 190; // minimum plate width
 const PLATE_H = 56; // plate height
 const PHOTO_D = 70; // portrait diameter
@@ -17,7 +24,7 @@ const BUS_STAGGER = 16; // vertical offset between buses sharing one rail
 const CORNER_RADIUS = 16; // arc radius where a bus turns a corner
 const ADOPTION_DX = 12; // adoption rails are nudged right ...
 const ADOPTION_DY = 14; // ... and down so they clear the parent lines
-const FAKE_W = 0; // a fake person reserves only a thin column for its line
+const FAKE_W = 0; // a fake person reserves no width; it only contributes a row
 
 // Vertical offset from a node's top to the middle of its name plate. A bridge
 // has no plate, but it still connects at this height so a horizontal segment

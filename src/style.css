@@ -33,6 +33,17 @@ html, body {
 }
 .canvas svg { display: block; }
 
+/* Serif face for the diagram's text. The SVG is injected into the page, so
+   document CSS applies; keeping the font here leaves the markup free of
+   presentational font-family attributes. */
+.tree-title,
+.tree-subtitle,
+.node-name,
+.node-aka,
+.tree-label {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
 .controls {
   position: fixed;
   right: 16px;

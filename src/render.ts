@@ -5,12 +5,14 @@
 // describing that sheet (see `renderSvg` for its shape).
 
 import { PHOTO_D, PHOTO_OVERLAP, PLATE_H, CORNER_RADIUS } from "./geometry.js";
+import type { Point } from "./geometry.js";
 import { visiblePhotos, visibleNames, isVisible } from "./visibility.js";
 import { photoKey } from "./photos.js";
-import { buildStrokes, applyBridges } from "./relationships.js";
+import { buildStrokes } from "./strokes.js";
+import type { Stroke } from "./strokes.js";
+import { applyBridges } from "./crossings.js";
 import type { Family } from "./parse.js";
 import type { Instance, Layout } from "./layout.js";
-import type { Point, Stroke } from "./relationships.js";
 
 const COLORS = {
   page: "#f6efe1",
@@ -37,6 +39,14 @@ export interface Sprite {
   cells: Map<string, SpriteCell>;
 }
 
+// The JSON form of a sprite sheet, as written by `scripts/build-sprites.mjs` and
+// loaded by the page. It mirrors `Sprite` but stores the sheet as an image path
+// and the cells as a plain object keyed by `photoKey`.
+export type SpriteManifest = Omit<Sprite, "url" | "cells"> & {
+  image: string;
+  cells: Record<string, SpriteCell>;
+};
+
 function esc(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -46,8 +56,9 @@ function esc(value: string): string {
 }
 
 // Draw one person's portraits and name plate. Each portrait is a nested <svg>
-// that shows just its cell of the shared sprite sheet, cropped to a square the
-// same way the old per-image `preserveAspectRatio="slice"` did.
+// whose viewBox is the portrait's cell of the shared sprite sheet and which is
+// scaled with `preserveAspectRatio="slice"`, so the cell fills the square and is
+// centre-cropped if its aspect ratio differs.
 function renderNode(
   inst: Instance,
   cells: SpriteCell[],
@@ -85,12 +96,12 @@ function renderNode(
   const hasAka = aka.length > 0;
   const primaryY = plateTop + (hasAka ? 24 : 34);
   parts.push(
-    `<text x="${cx}" y="${primaryY}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" ` +
+    `<text class="node-name" x="${cx}" y="${primaryY}" text-anchor="middle" ` +
       `font-size="15" fill="${COLORS.plateText}">${esc(primary)}</text>`
   );
   if (hasAka) {
     parts.push(
-      `<text x="${cx}" y="${plateTop + 43}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" ` +
+      `<text class="node-aka" x="${cx}" y="${plateTop + 43}" text-anchor="middle" ` +
         `font-style="italic" font-size="11" fill="#c9b79c">a.k.a. ${esc(aka.join(", "))}</text>`
     );
   }
@@ -98,16 +109,16 @@ function renderNode(
   return parts.join("\n");
 }
 
-// Trees no longer get a background band: once the trees are packed tightly
-// their bounding boxes overlap, so a band would be misleading. Only the section
-// label is drawn, centred above each tree's top row.
+// Trees get no background band: they are packed tightly enough that their
+// bounding boxes overlap, so a band would be misleading. Only the section label
+// is drawn, centred above each tree's top row.
 function renderTreeLabels(layout: Layout): string {
   const parts: string[] = [];
   for (const panel of layout.panels) {
     const { tree, center, y } = panel;
     const label = visibleNames(tree.labels, panel.act)[0]?.name ?? tree.id;
     parts.push(
-      `<text x="${center}" y="${y - 14}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" ` +
+      `<text class="tree-label" x="${center}" y="${y - 14}" text-anchor="middle" ` +
         `font-size="18" font-style="italic" fill="#6b563c">${esc(label)}</text>`
     );
   }
@@ -117,12 +128,14 @@ function renderTreeLabels(layout: Layout): string {
 // Render a polyline as a path whose interior corners are rounded with circular
 // arcs of the given radius (clamped to half the shorter adjacent segment).
 function polylinePath(points: Point[], radius: number): string {
-  if (points.length < 2) return "";
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  const first = points[0];
+  if (first === undefined || points.length < 2) return "";
+  let d = `M ${first.x.toFixed(1)} ${first.y.toFixed(1)}`;
   for (let i = 1; i < points.length - 1; i++) {
     const prev = points[i - 1];
     const cur = points[i];
     const next = points[i + 1];
+    if (prev === undefined || cur === undefined || next === undefined) continue;
     const d1 = Math.hypot(cur.x - prev.x, cur.y - prev.y);
     const d2 = Math.hypot(next.x - cur.x, next.y - cur.y);
     const r = Math.min(radius, d1 / 2, d2 / 2);
@@ -139,7 +152,9 @@ function polylinePath(points: Point[], radius: number): string {
     d += ` A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${sweep} ${(cur.x + vx * r).toFixed(1)} ${(cur.y + vy * r).toFixed(1)}`;
   }
   const last = points[points.length - 1];
-  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+  if (last !== undefined) {
+    d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+  }
   return d;
 }
 
@@ -187,12 +202,12 @@ function renderTitle(family: Family): string {
   const h = family.subtitle ? 96 : 76;
   const parts = [
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${COLORS.plate}" stroke="${COLORS.plateEdge}" stroke-width="2"/>`,
-    `<text x="${x + 24}" y="${y + 44}" font-family="Georgia, 'Times New Roman', serif" font-size="26" ` +
+    `<text class="tree-title" x="${x + 24}" y="${y + 44}" font-size="26" ` +
       `fill="${COLORS.plateText}">${esc(family.title)}</text>`,
   ];
   if (family.subtitle) {
     parts.push(
-      `<text x="${x + 24}" y="${y + 74}" font-family="Georgia, 'Times New Roman', serif" font-style="italic" ` +
+      `<text class="tree-subtitle" x="${x + 24}" y="${y + 74}" font-style="italic" ` +
         `font-size="14" fill="#c9b79c">${esc(family.subtitle)}</text>`
     );
   }

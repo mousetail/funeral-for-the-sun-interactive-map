@@ -15,34 +15,26 @@ export function visiblePhotos(person: Person, act: number): Photo[] {
 }
 
 // The entries of a list of { name, act, until } that are in use at `act`. A
-// name with an `act` is not used before it, and one with an `until` is dropped
-// after it. Works for a person's names or a tree's labels.
+// name is used from its `act` through its `until`, inclusive. Works for a
+// person's names or a tree's labels.
 export function visibleNames(entries: Name[], act: number): Name[] {
-  return entries.filter(
-    (name) =>
-      (name.act === null || name.act <= act) &&
-      (name.until === null || name.until >= act)
-  );
+  return entries.filter((name) => name.act <= act && name.until >= act);
 }
 
-// Whether `person` belongs to `treeId` at `act`. A membership without an `act`
-// holds from the start.
+// Whether `person` belongs to `treeId` at `act`.
 export function inTreeAt(person: Person, treeId: string, act: number): boolean {
   const entry = person.trees.find((t) => t.id === treeId);
-  return entry !== undefined && (entry.act === null || entry.act <= act);
+  return entry !== undefined && entry.act <= act;
 }
 
 // Whether `person` is on stage at `act`. Bridges (nameless people) are never
 // drawn and never count.
 //
-// A person-level `act` brings the character on stage at that act on its own,
-// even before any of their portraits are revealed (they then show with no
-// pictures). Without it, a person appears as soon as one of their portraits
-// does; a person with neither portraits nor an act stays hidden.
+// `person.act` is the act the character appears on stage (resolved in parse.ts
+// to their explicit act, else their earliest portrait, else Infinity for a
+// person with neither).
 export function isVisible(person: Person, act: number): boolean {
-  if (person.fake) return false;
-  if (person.act !== null) return person.act <= act;
-  return person.photos.some((photo) => photo.act <= act);
+  return !person.fake && person.act <= act;
 }
 
 // The real people a bridge's chain connects to, walking out through bridges
@@ -87,12 +79,9 @@ export function bridgeUsedInTree(
   return visibleEnds >= 2;
 }
 
-// A relationship without an `act` is on stage as soon as both of its people are
-// (the line is simply absent while an endpoint is hidden). With an `act`, the
-// line stays hidden until the slider reaches it, even if both people are already
-// visible.
+// A relationship is on stage from its `act` onward.
 export function relationshipActive(rel: Relationship, act: number): boolean {
-  return rel.act === null || rel.act <= act;
+  return rel.act <= act;
 }
 
 // The set of tree ids shown at `act`. A tree is shown only when it contributes

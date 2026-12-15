@@ -4,31 +4,37 @@
 // `node --test`.
 //
 // `unknown` is confined to this module: the raw YAML document is narrowed here
-// and everything that leaves the module is fully typed.
+// and everything that leaves the module is fully typed. In particular every
+// optional act is resolved to a concrete number here, so no `number | null`
+// ever reaches the rest of the code.
 
 import { load as parseYaml } from "js-yaml";
 import { DEFAULT_TREE_MARGIN } from "./geometry.js";
+import {
+  RELATIONSHIP_TYPES,
+  defaultRelationshipStyle,
+  isRelationshipTypeId,
+} from "./relationship-types.js";
+import type { RelationshipStyle, RelationshipTypeId } from "./relationship-types.js";
 
 export interface Name {
   name: string;
-  act: number | null;
-  until: number | null;
+  // The first act the name is used in (1 when the YAML omits it).
+  act: number;
+  // The last act the name is used in (the final act when the YAML omits it).
+  until: number;
 }
 
 export interface TreeMembership {
   id: string;
-  act: number | null;
+  // The act the person joins the tree (1 when the YAML omits it).
+  act: number;
 }
 
 export interface Photo {
   name: string;
+  // The act the portrait is first seen in.
   act: number;
-}
-
-export interface RelationshipType {
-  color: string;
-  label: string;
-  dashed: boolean;
 }
 
 export interface Tree {
@@ -48,21 +54,25 @@ export interface Person {
   order: number;
   trees: TreeMembership[];
   photos: Photo[];
-  act: number | null;
+  // The act the person appears on stage: their explicit `act`, else the act of
+  // their earliest portrait, else Infinity (a person with neither is never
+  // drawn).
+  act: number;
 }
 
 export interface Relationship {
-  type: string;
+  type: RelationshipTypeId;
   from: string;
   to: string;
-  act: number | null;
+  // The act the connection is first revealed in (1 when the YAML omits it).
+  act: number;
 }
 
 export interface Family {
   title: string;
   subtitle: string;
   treeMargin: number;
-  relationshipTypes: Record<string, RelationshipType>;
+  relationshipTypes: Record<RelationshipTypeId, RelationshipStyle>;
   trees: Tree[];
   treeById: Map<string, Tree>;
   people: Person[];
@@ -89,6 +99,20 @@ function asFiniteNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+// A name before its act window is resolved. `act`/`until` are still nullable
+// here; they are filled in once the final act is known.
+interface RawName {
+  name: string;
+  act: number | null;
+  until: number | null;
+}
+
+// A tree membership before its act is resolved.
+interface RawTreeMembership {
+  id: string;
+  act: number | null;
+}
+
 // Turn a `names` value into a list of { name, act, until } objects. Accepts a
 // list, or a single string that may contain "A.K.A." separators. A bare string
 // has no act window, so it is always shown.
@@ -96,9 +120,9 @@ function asFiniteNumber(value: unknown): number | null {
 // `act` is the first act the name is used in and `until` is the last; either may
 // be omitted. A name can therefore change partway through (e.g. a character is
 // only named "Franco Solanor" until act 4, then "Franco Solanor XVI").
-export function normalizeNames(names: unknown): Name[] {
+function normalizeNames(names: unknown): RawName[] {
   const list: unknown[] = typeof names === "string" ? [names] : asArray(names);
-  const out: Name[] = [];
+  const out: RawName[] = [];
   for (const entry of list) {
     if (isRecord(entry)) {
       const name = String(entry.name ?? "").trim();
@@ -123,9 +147,9 @@ export function normalizeNames(names: unknown): Name[] {
 // means "in this tree from the start"; an object may add `act` so a person only
 // joins the tree once that act is reached (e.g. Nate is in the False Solanors
 // tree only from act 2).
-export function normalizeTrees(trees: unknown): TreeMembership[] {
+function normalizeTrees(trees: unknown): RawTreeMembership[] {
   if (!isArray(trees)) return [];
-  const out: TreeMembership[] = [];
+  const out: RawTreeMembership[] = [];
   for (const entry of trees) {
     if (isRecord(entry)) {
       const id = String(entry.id ?? "").trim();
@@ -140,26 +164,25 @@ export function normalizeTrees(trees: unknown): TreeMembership[] {
 // Turn a `photos` value into a list of { name, act } objects. A bare string is
 // accepted as shorthand for act 1, so hand-written files stay terse and older
 // files keep working. `act` is the act in which the portrait is first seen.
-export function normalizePhotos(photos: unknown): Photo[] {
+function normalizePhotos(photos: unknown): Photo[] {
   if (!isArray(photos)) return [];
-  return photos
-    .map((photo): Photo => {
-      if (typeof photo === "string") return { name: photo.trim(), act: 1 };
-      if (isRecord(photo)) {
-        return {
-          name: String(photo.name ?? "").trim(),
-          act: asFiniteNumber(photo.act) ?? 1,
-        };
-      }
-      return { name: "", act: 1 };
-    })
-    .filter((photo) => photo.name.length > 0);
+  const out: Photo[] = [];
+  for (const photo of photos) {
+    if (typeof photo === "string") {
+      const name = photo.trim();
+      if (name) out.push({ name, act: 1 });
+    } else if (isRecord(photo)) {
+      const name = String(photo.name ?? "").trim();
+      if (name) out.push({ name, act: asFiniteNumber(photo.act) ?? 1 });
+    }
+  }
+  return out;
 }
 
 // Turn an `acts` value into a Map of act number -> name. Accepts either a list
 // of { act, name } objects or a plain mapping { 1: "Prologue", ... }. Acts with
 // no name fall back to "Act N" in the UI.
-export function normalizeActs(acts: unknown): Map<number, string> {
+function normalizeActs(acts: unknown): Map<number, string> {
   const out = new Map<number, string>();
   const add = (act: unknown, name: unknown): void => {
     const n = Number(act);
@@ -176,27 +199,52 @@ export function normalizeActs(acts: unknown): Map<number, string> {
   return out;
 }
 
-// Validate and fill in defaults for a parsed YAML document.
+// Build the styling for every known relationship type. The YAML may override
+// the display name and formatting of any type; a type it does not mention keeps
+// its default styling, and a type it does not recognise is an error.
+function normalizeRelationshipStyles(
+  raw: unknown
+): Record<RelationshipTypeId, RelationshipStyle> {
+  const styles = {} as Record<RelationshipTypeId, RelationshipStyle>;
+  for (const id of RELATIONSHIP_TYPES) styles[id] = defaultRelationshipStyle(id);
+  if (!isRecord(raw)) return styles;
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isRelationshipTypeId(key)) {
+      throw new Error(`unknown relationship type "${key}"`);
+    }
+    if (!isRecord(value) || typeof value.color !== "string" || value.color === "") {
+      throw new Error(`relationship type "${key}" is missing a color`);
+    }
+    styles[key] = {
+      color: value.color,
+      label: typeof value.label === "string" ? value.label : key,
+      dashed: value.dashed === true,
+    };
+  }
+  return styles;
+}
+
+// The earliest act any of `photos` is first seen in, or null when there are
+// none.
+function earliestPhotoAct(photos: Photo[]): number | null {
+  let earliest: number | null = null;
+  for (const photo of photos) {
+    if (earliest === null || photo.act < earliest) earliest = photo.act;
+  }
+  return earliest;
+}
+
+// Validate and fill in defaults for a parsed YAML document. Exported so tests
+// can build synthetic families from plain objects without going through YAML.
 export function normalizeFamily(raw: unknown): Family {
   if (!isRecord(raw)) {
     throw new Error("family file must contain a YAML mapping");
   }
 
-  const relationshipTypes: Record<string, RelationshipType> = {};
-  if (isRecord(raw.relationshipTypes)) {
-    for (const [key, value] of Object.entries(raw.relationshipTypes)) {
-      if (!isRecord(value) || typeof value.color !== "string" || value.color === "") {
-        throw new Error(`relationship type "${key}" is missing a color`);
-      }
-      relationshipTypes[key] = {
-        color: value.color,
-        label: typeof value.label === "string" ? value.label : "",
-        dashed: value.dashed === true,
-      };
-    }
-  }
+  const relationshipTypes = normalizeRelationshipStyles(raw.relationshipTypes);
 
-  const trees: Tree[] = asArray(raw.trees).map((tree, index) => {
+  // --- Parse the raw document, leaving acts nullable for now. ---
+  const rawTrees = asArray(raw.trees).map((tree, index) => {
     if (!isRecord(tree) || typeof tree.id !== "string" || tree.id === "") {
       throw new Error(`tree #${index + 1} is missing an id`);
     }
@@ -205,8 +253,9 @@ export function normalizeFamily(raw: unknown): Family {
     return {
       id,
       label,
-      // A tree's name can change over time, the same way a person's can: `labels`
-      // holds { name, act, until } entries (a bare string is always shown).
+      // A tree's name can change over time, the same way a person's can:
+      // `labels` holds { name, act, until } entries (a bare string is always
+      // shown).
       labels: normalizeNames(tree.label ?? id),
       color: typeof tree.color === "string" ? tree.color : "#eeeeee",
       // Reveal priority: a character shared by several trees is "claimed" by
@@ -216,17 +265,16 @@ export function normalizeFamily(raw: unknown): Family {
       index,
     };
   });
-  const treeById = new Map<string, Tree>(trees.map((t): [string, Tree] => [t.id, t]));
-  const actNames = normalizeActs(raw.acts);
+  const treeIds = new Set(rawTrees.map((t) => t.id));
 
-  const people: Person[] = asArray(raw.people).map((person, index) => {
+  const rawPeople = asArray(raw.people).map((person, index) => {
     if (!isRecord(person) || typeof person.id !== "string" || person.id === "") {
       throw new Error(`person #${index + 1} is missing an id`);
     }
     const id = person.id;
-    const personTrees = normalizeTrees(person.trees);
-    for (const membership of personTrees) {
-      if (!treeById.has(membership.id)) {
+    const trees = normalizeTrees(person.trees);
+    for (const membership of trees) {
+      if (!treeIds.has(membership.id)) {
         throw new Error(`person "${id}" references unknown tree "${membership.id}"`);
       }
     }
@@ -240,7 +288,7 @@ export function normalizeFamily(raw: unknown): Family {
       fake: names.length === 0,
       generation: asFiniteNumber(person.generation) ?? 0,
       order: asFiniteNumber(person.order) ?? index,
-      trees: personTrees,
+      trees,
       photos: normalizePhotos(person.photos),
       // Optional per-person act: the act the character themself appears in. It
       // does not affect when their portraits are revealed, so a character can
@@ -248,22 +296,22 @@ export function normalizeFamily(raw: unknown): Family {
       act: asFiniteNumber(person.act),
     };
   });
-  const personById = new Map<string, Person>(people.map((p): [string, Person] => [p.id, p]));
+  const personIds = new Set(rawPeople.map((p) => p.id));
 
-  const relationships: Relationship[] = asArray(raw.relationships).map((rel, index) => {
+  const rawRelationships = asArray(raw.relationships).map((rel, index) => {
     if (!isRecord(rel)) {
       throw new Error(`relationship #${index + 1} is not a mapping`);
     }
     const type = typeof rel.type === "string" ? rel.type : "";
-    if (!(type in relationshipTypes)) {
+    if (!isRelationshipTypeId(type)) {
       throw new Error(`relationship #${index + 1} has unknown type "${String(rel.type)}"`);
     }
     const from = typeof rel.from === "string" ? rel.from : "";
     const to = typeof rel.to === "string" ? rel.to : "";
-    if (!personById.has(from)) {
+    if (!personIds.has(from)) {
       throw new Error(`relationship #${index + 1} references unknown person "${from}"`);
     }
-    if (!personById.has(to)) {
+    if (!personIds.has(to)) {
       throw new Error(`relationship #${index + 1} references unknown person "${to}"`);
     }
     return {
@@ -276,23 +324,61 @@ export function normalizeFamily(raw: unknown): Family {
     };
   });
 
-  // The highest act any character or portrait is tagged with; the act slider
-  // runs from 1 to this.
+  const actNames = normalizeActs(raw.acts);
+
+  // The highest act any field is tagged with; the act slider runs from 1 to
+  // this. A name's `until` does not raise it: an `until` past the final act
+  // simply means the name is never dropped.
   let maxAct = 1;
-  for (const person of people) {
-    if (person.act !== null) maxAct = Math.max(maxAct, person.act);
-    for (const photo of person.photos) maxAct = Math.max(maxAct, photo.act);
-    for (const name of person.names) {
-      if (name.act !== null) maxAct = Math.max(maxAct, name.act);
-    }
-    for (const membership of person.trees) {
-      if (membership.act !== null) maxAct = Math.max(maxAct, membership.act);
-    }
+  const bump = (act: number | null): void => {
+    if (act !== null) maxAct = Math.max(maxAct, act);
+  };
+  for (const tree of rawTrees) for (const label of tree.labels) bump(label.act);
+  for (const person of rawPeople) {
+    bump(person.act);
+    for (const photo of person.photos) bump(photo.act);
+    for (const name of person.names) bump(name.act);
+    for (const membership of person.trees) bump(membership.act);
   }
-  for (const rel of relationships) {
-    if (rel.act !== null) maxAct = Math.max(maxAct, rel.act);
-  }
-  for (const act of actNames.keys()) maxAct = Math.max(maxAct, act);
+  for (const rel of rawRelationships) bump(rel.act);
+  for (const act of actNames.keys()) bump(act);
+
+  // --- Resolve every optional act to a concrete number. ---
+  const finalizeNames = (names: RawName[]): Name[] =>
+    names.map((name) => ({
+      name: name.name,
+      act: name.act ?? 1,
+      until: name.until ?? maxAct,
+    }));
+
+  const trees: Tree[] = rawTrees.map((tree) => ({
+    id: tree.id,
+    label: tree.label,
+    labels: finalizeNames(tree.labels),
+    color: tree.color,
+    priority: tree.priority,
+    index: tree.index,
+  }));
+  const treeById = new Map<string, Tree>(trees.map((t): [string, Tree] => [t.id, t]));
+
+  const people: Person[] = rawPeople.map((person) => ({
+    id: person.id,
+    names: finalizeNames(person.names),
+    fake: person.fake,
+    generation: person.generation,
+    order: person.order,
+    trees: person.trees.map((m): TreeMembership => ({ id: m.id, act: m.act ?? 1 })),
+    photos: person.photos,
+    act: person.act ?? earliestPhotoAct(person.photos) ?? Infinity,
+  }));
+  const personById = new Map<string, Person>(people.map((p): [string, Person] => [p.id, p]));
+
+  const relationships: Relationship[] = rawRelationships.map((rel) => ({
+    type: rel.type,
+    from: rel.from,
+    to: rel.to,
+    act: rel.act ?? 1,
+  }));
 
   return {
     title: typeof raw.title === "string" ? raw.title : "Family Tree",

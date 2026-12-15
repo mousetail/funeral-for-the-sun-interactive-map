@@ -60,29 +60,39 @@ function defaultLayoutOptions(family: Family): LayoutOptions {
 }
 
 // A person's plate is at least NODE_W wide, but grows to fit their portraits.
-// A fake person is invisible, so it only reserves a thin column for the line
-// that passes through it.
+// A fake person is invisible, so it reserves no width at all.
 function nodeWidth(person: Person, act: number): number {
   if (person.fake) return FAKE_W;
   return Math.max(NODE_W, visiblePhotos(person, act).length * PHOTO_D + PHOTO_PAD);
 }
 
+// One person and the width of their plate, kept together so the row never has
+// to index two parallel arrays.
+interface RowEntry {
+  person: Person;
+  width: number;
+}
+
+// One generation's worth of a tree: its people (in order) and the total width
+// of the row.
 interface Row {
-  people: Person[];
-  widths: number[];
+  entries: RowEntry[];
   total: number;
 }
 
+// A tree measured but not yet positioned. `rows` is keyed by the shared row
+// index (see `rowOf`), so a tree that skips generations simply has no entry for
+// them.
 interface Measured {
   tree: Tree;
-  rows: (Row | null)[];
-  rowWidths: number[];
+  rows: Map<number, Row>;
   treeWidth: number;
 }
 
+// A tree that has been given a centre line.
 interface Placed {
   center: number;
-  rowWidths: number[];
+  rows: Map<number, Row>;
 }
 
 // Lay out every tree on one shared generation grid and pack them left to
@@ -168,80 +178,65 @@ export function computeLayout(
       else byGen.set(p.generation, [p]);
     }
 
-    const rows: (Row | null)[] = new Array<Row | null>(rowCount).fill(null);
-    const rowWidths: number[] = new Array<number>(rowCount).fill(0);
+    const rows = new Map<number, Row>();
     for (const [gen, group] of byGen) {
       const r = rowOf.get(gen);
       if (r === undefined) continue;
-      const people = group.slice().sort((a, b) => a.order - b.order);
-      const widths = people.map((p) => nodeWidth(p, act));
+      const entries = group
+        .slice()
+        .sort((a, b) => a.order - b.order)
+        .map((person): RowEntry => ({ person, width: nodeWidth(person, act) }));
       const total =
-        widths.reduce((s, w) => s + w, 0) + Math.max(0, people.length - 1) * COL_GAP;
-      rows[r] = { people, widths, total };
-      rowWidths[r] = total;
+        entries.reduce((sum, entry) => sum + entry.width, 0) +
+        Math.max(0, entries.length - 1) * COL_GAP;
+      rows.set(r, { entries, total });
     }
-    const treeWidth = Math.max(...rowWidths);
-    measured.push({ tree, rows, rowWidths, treeWidth });
+    const treeWidth = Math.max(0, ...[...rows.values()].map((row) => row.total));
+    measured.push({ tree, rows, treeWidth });
   }
 
   // Place the trees left to right. The first tree's left edge sits at PAD_X;
   // each later tree is pushed right by the tightest offset that keeps every row
   // clear of the previous tree's matching row.
   const panels: Panel[] = [];
-  const placed: Placed[] = []; // { center, rowWidths } for every tree already positioned
+  const placed: Placed[] = []; // { center, rows } for every tree already positioned
   let rightEdge = PAD_X;
 
-  for (const { tree, rows, rowWidths, treeWidth } of measured) {
-    let center: number;
-    if (placed.length === 0) {
-      center = PAD_X + treeWidth / 2;
-    } else {
-      // A tree can collide with ANY tree already placed, not only the one
-      // immediately to its left: trees with disjoint generations may share a
-      // centre, so a later tree can reach back past its neighbour. Clear every
-      // placed tree on the rows they share and take the rightmost requirement.
-      center = -Infinity;
-      for (const other of placed) {
-        let offset = 0;
-        for (let r = 0; r < rowWidths.length; r++) {
-          if (other.rowWidths[r] > 0 && rowWidths[r] > 0) {
-            offset = Math.max(
-              offset,
-              (other.rowWidths[r] + rowWidths[r]) / 2 + treeMargin
-            );
-          }
+  for (const { tree, rows, treeWidth } of measured) {
+    // The rightmost requirement over every already-placed tree, never so far
+    // left that the tree reaches back past the page margin. A tree with no row
+    // in common with another is only constrained by that tree's centre, so a
+    // much wider tree could otherwise reach back off the edge of the SVG.
+    const center = placed.reduce((acc, other) => {
+      let offset = 0;
+      for (const [r, row] of rows) {
+        const otherRow = other.rows.get(r);
+        if (otherRow) {
+          offset = Math.max(offset, (otherRow.total + row.total) / 2 + treeMargin);
         }
-        center = Math.max(center, other.center + offset);
       }
-    }
-
-    // A tree with no row in common with the one it inherits a centre from is
-    // only constrained by that centre, so a much wider tree could reach back
-    // past the page margin (and off the edge of the SVG). Keep every tree's
-    // left edge at PAD_X or further right.
-    center = Math.max(center, PAD_X + treeWidth / 2);
+      return Math.max(acc, other.center + offset);
+    }, PAD_X + treeWidth / 2);
 
     const instances: Instance[] = [];
-    rows.forEach((row, r) => {
-      if (!row) return;
+    for (const [r, row] of rows) {
       let x = center - row.total / 2;
-      row.people.forEach((p, i) => {
-        const width = row.widths[i];
+      for (const { person, width } of row.entries) {
         instances.push({
-          person: p,
+          person,
           tree,
           x: x + width / 2,
           y: PAD_TOP + r * ROW_H,
           width,
-          photoCount: visiblePhotos(p, act).length,
+          photoCount: visiblePhotos(person, act).length,
         });
         x += width + COL_GAP;
-      });
-    });
+      }
+    }
 
-    const topRow = rowWidths.findIndex((w) => w > 0);
-    const bottomRow =
-      rowWidths.length - 1 - [...rowWidths].reverse().findIndex((w) => w > 0);
+    const rowIndices = [...rows.keys()];
+    const topRow = Math.min(...rowIndices);
+    const bottomRow = Math.max(...rowIndices);
 
     panels.push({
       tree,
@@ -258,7 +253,7 @@ export function computeLayout(
     });
 
     rightEdge = Math.max(rightEdge, center + treeWidth / 2);
-    placed.push({ center, rowWidths });
+    placed.push({ center, rows });
   }
 
   const width = panels.length ? rightEdge + PAD_X : PAD_X * 2;
