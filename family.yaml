@@ -314,6 +314,7 @@ people:
     facts:
       - Missing his pinky finger
       - Presumably dies some time between Marta's wedding and her death, since only Aaral is mentioned at the funeral
+      - We know his name is Jose because Franco mentions Jose was named after his grandfather
   - id: franco-solanor-xv
     names: ["Franco Solanor XV"]
     generation: 4
@@ -339,6 +340,9 @@ people:
     photos:
       - name: luchoherrera
         act: 6
+    facts:
+      - We know he is named Lucho because Lazaro's grave
+        mentions his grandfather's name is Lucho.
   - id: lucho-herrera-bridge-1
     generation: 4
     trees: [herrera]
@@ -504,7 +508,9 @@ people:
     photos:
       - name: nicolerutherford
         act: 6
-
+    facts:
+      - We know her name is Nicole because of the newspaper
+        article about Nate and Marta's wedding.
   # --- Generation 6 --------------------------------------------------------
   - id: jose-solanor
     names: ["José Solanor"]
@@ -539,6 +545,9 @@ people:
         act: 4
       - name: martasolanor
         act: 2
+    facts:
+      - Marries Nate rutherford "unexpectedly" at 17 (he is 16),
+        presumably to mask her pregnancy.
   - id: nate-rutherford
     names: ["Nate Rutherford"]
     generation: 6
