@@ -39,9 +39,8 @@ export function isVisible(person: Person, act: number): boolean {
 
 // The real people reachable from `startId` by walking out through bridges only,
 // following relationships active at `act` and never returning to `excludeId`.
-// Used to tell whether a bridge is actually needed at this act, and by the
-// sidebar to collapse a bridge chain back to the real people it connects.
-export function realEndsThroughBridges(
+// Used to tell whether a bridge is actually needed at this act.
+function realEndsThroughBridges(
   family: Family,
   startId: string,
   excludeId: string,

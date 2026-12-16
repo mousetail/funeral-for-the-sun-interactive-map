@@ -39,8 +39,10 @@ const sidebar = setupSidebar({
   closeButton: requireElement<HTMLElement>("#person-panel-close"),
   getSprite: function () { return sprite; },
   getAct: function () { return act; },
-  onOpenChange: function (open) {
-    document.body.classList.toggle("panel-open", open);
+  onPersonChange: function (personId) {
+    currentPerson = personId;
+    document.body.classList.toggle("panel-open", personId !== null);
+    writeHash();
   },
 });
 
@@ -63,16 +65,37 @@ function actFromHash(): number | null {
   return value;
 }
 
-function writeActToHash(): void {
-  if (family.maxAct <= 1) return;
+// The open person's profile is mirrored into the same hash (e.g.
+// "#act=2&person=oscar-solanor"), so a profile can be linked to and survives a
+// reload. An unknown id is ignored.
+function personFromHash(): string | null {
+  const raw = new URLSearchParams(location.hash.replace(/^#/, "")).get("person");
+  if (raw === null || raw === "") return null;
+  return family.personById.has(raw) ? raw : null;
+}
+
+// Write the current act and open person into the URL hash, dropping either when
+// it has nothing to say (a single-act story, or no open panel).
+function writeHash(): void {
+  const params = new URLSearchParams();
+  if (family.maxAct > 1) params.set("act", String(act));
+  if (currentPerson !== null) params.set("person", currentPerson);
+  const query = params.toString();
   try {
-    history.replaceState(null, "", "#act=" + act);
+    history.replaceState(
+      null,
+      "",
+      query === "" ? location.pathname + location.search : "#" + query
+    );
   } catch { /* history unavailable */ }
 }
 
 // Current act on the slider. Act 1 shows only characters and portraits tagged
 // with act 1; dragging right reveals later acts.
 let act = actFromHash() ?? 1;
+// The person whose profile is open, or null when the panel is closed. Seeded
+// from the hash so a linked profile opens on load.
+let currentPerson: string | null = personFromHash();
 let sprite: Sprite | null = null;
 let viewer: Viewer | null = null;
 let slider: ActSlider | null = null;
@@ -117,7 +140,7 @@ function renderTree(): Layout {
 function setAct(next: number): void {
   act = next;
   if (slider) slider.setAct(act);
-  writeActToHash();
+  writeHash();
   renderTree();
   sidebar.refresh();
 }
@@ -142,12 +165,19 @@ function start(): void {
       initialAct: act,
       onActChange: setAct,
     });
-    writeActToHash();
+    writeHash();
   }
+  // Open a profile linked in the URL, so a shared link lands on the person.
+  if (currentPerson !== null) sidebar.open(currentPerson);
   // Keep the view in sync when the hash changes (back/forward, edited URL).
   window.addEventListener("hashchange", function () {
-    const next = actFromHash();
-    if (next !== null && next !== act) setAct(next);
+    const nextAct = actFromHash();
+    if (nextAct !== null && nextAct !== act) setAct(nextAct);
+    const nextPerson = personFromHash();
+    if (nextPerson !== currentPerson) {
+      if (nextPerson === null) sidebar.close();
+      else sidebar.open(nextPerson);
+    }
   });
   spritePromise.then(function (loaded) {
     if (loaded) {

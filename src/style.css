@@ -326,6 +326,11 @@ html, body {
   color: #6b563c;
 }
 .person-diagram { display: block; width: 100%; height: auto; }
+/* People in the diagram are links to their own panel. */
+.person-diagram-node { cursor: pointer; }
+.person-diagram-node:hover .person-diagram-plate { fill: #5c3b25; }
+.person-diagram-node:focus-visible { outline: none; }
+.person-diagram-node:focus-visible .person-diagram-plate { stroke: #c9a06a; stroke-width: 3; }
 .person-panel-facts {
   margin: 0;
   padding-left: 18px;

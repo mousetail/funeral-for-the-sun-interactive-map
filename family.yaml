@@ -19,15 +19,17 @@ relationshipTypes:
     color: "#2f6fd0"
   lovers:
     label: "Lovers"
-    color: "#8a4fbf"
+    color: "#2f6fd0"
+    dashed: true
   parent:
     label: "Parent / Child"
     color: "#3f9b4f"
   adoption:
     label: "Adoption"
-    color: "#d9822b"
+    color: "#3f9b4f"
+    dashed: true
   ancestors:
-    label: "Ancestors (unknown generations)"
+    label: "Ancestor"
     color: "#8a8a8a"
     dashed: true
   # "killed" is directional (from killer to victim) and is shown only in a
@@ -145,7 +147,7 @@ people:
       - Presumably the actor cuixtalli is what gives her and the others the power to turn in to monsters
       - Likely, the San Tarsilio myth was based on her transformation
   - id: esteban-vasconcelos
-    names: ["Estaban Vasconcelos", "Tipitayec"]
+    names: ["Esteban Vasconcelos", "Tipitayec"]
     generation: 1
     trees: [solanor]
     photos:
@@ -228,7 +230,9 @@ people:
         act: 8
       - name: francovasconcelos(spaniard)
         act: 8
-
+    facts:
+      - Nicknamed "The serpent king" because he killed
+        Tarsucui, who had turned into a giant serpent.
   - id: isabel-zuniga
     names: ["Isabel Zúñiga"]
     generation: 2
@@ -255,7 +259,9 @@ people:
         act: 3
       - name: auralvasconceloscat
         act: 3
-
+    facts:
+      - Despite being a witness, seems to have the power to turn in to a cat. Unclear if she
+        had to kill herself to accomplish this.
   - id: aurelio-white-witness
     names: [{name: "Aurelio White Witness", act: 8}, {name: "Cedro", act: 3}]
     generation: 2
@@ -474,6 +480,8 @@ people:
       - name: francosolanor(young)
         act: 6
       - name: francosolanor
+        act: 2
+      - name: boatsman
         act: 2
     trees: [solanor, arango]
   - id: serena-arango
@@ -758,6 +766,7 @@ relationships:
 
   # --- Generation 4 ---
   - { type: parent,   from: aural-vasconcelos,  to: marta-ordonez }
+  - { type: parent,   from: jose-ordonez,  to: marta-ordonez }
   - { type: marriage, from: aural-vasconcelos, to: 'jose-ordonez'}
   - { type: parent,   from: franco-solanor-xv, to: penelope-solanor }
   - { type: parent,   from: franco-solanor-xv, to: franco-solanor-xvi }

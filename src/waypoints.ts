@@ -21,6 +21,8 @@ import {
 } from "./geometry.js";
 import type { Point } from "./geometry.js";
 import { relationshipActive } from "./visibility.js";
+import { parentSetOf, edgeKey, nextEdge } from "./bridges.js";
+import type { Present } from "./bridges.js";
 import type { Family } from "./parse.js";
 import type { Instance, Panel } from "./layout.js";
 
@@ -72,60 +74,6 @@ export function stopPoint(stop: Stop, dir: StopDir): Point {
   return { x: stop.x, y: stop.y };
 }
 
-// The parents of `childId` present in this panel, sorted.
-function parentSetOf(family: Family, panel: Panel, childId: string): string[] {
-  const act = panel.act;
-  const parents = family.relationships
-    .filter(
-      (r) =>
-        r.type === "parent" &&
-        r.to === childId &&
-        panel.byPerson.has(r.from) &&
-        relationshipActive(r, act)
-    )
-    .map((r) => r.from);
-  return [...new Set(parents)].sort();
-}
-
-// Two relationships share an "edge" when they are the same link between the
-// same stops. Parent links from a whole parent set to one child are one edge (a
-// co-parent pair is drawn as a single line from between the parents), so they
-// are keyed by the child and its parent set; every other relationship is its
-// own edge.
-function edgeKey(family: Family, panel: Panel, relIndex: number): string {
-  const rel = family.relationships[relIndex];
-  if (rel !== undefined && rel.type === "parent") {
-    return `parent:${rel.to}:${parentSetOf(family, panel, rel.to).join("|")}`;
-  }
-  return `rel:${relIndex}`;
-}
-
-// The next edge of the chain leaving `bridgeId`, given the edge we arrived on.
-function nextEdge(
-  family: Family,
-  panel: Panel,
-  bridgeId: string,
-  incomingKey: string
-): number | null {
-  const groups = new Map<string, number[]>();
-  family.relationships.forEach((rel, i) => {
-    if (rel.from !== bridgeId && rel.to !== bridgeId) return;
-    const key = edgeKey(family, panel, i);
-    const group = groups.get(key);
-    if (group) group.push(i);
-    else groups.set(key, [i]);
-  });
-  const others = [...groups.keys()].filter((k) => k !== incomingKey);
-  if (others.length !== 1) return null;
-  const otherKey = others[0];
-  if (otherKey === undefined) return null;
-  const group = groups.get(otherKey);
-  if (group === undefined) return null;
-  const first = group[0];
-  if (first === undefined) return null;
-  return first;
-}
-
 // The layout instance for `id`, which callers have already checked is present.
 function requireInstance(panel: Panel, id: string): Instance {
   const instance = panel.byPerson.get(id);
@@ -148,6 +96,7 @@ export function getWaypoints(
   if (rel === undefined) return null;
   const inst = (id: string): Instance | undefined => panel.byPerson.get(id);
   const act = panel.act;
+  const present: Present = (id) => panel.byPerson.has(id);
   if (!relationshipActive(rel, act)) return null; // not revealed yet
   const fromInst = inst(rel.from);
   const toInst = inst(rel.to);
@@ -156,7 +105,7 @@ export function getWaypoints(
 
   // Walk the chain of bridges from `rel.to` to the next real person.
   const bridges: Instance[] = [];
-  const firstKey = edgeKey(family, panel, relIndex);
+  const firstKey = edgeKey(family, relIndex, present, act);
   const keys = [firstKey];
   let current = rel.to;
   let prevKey = firstKey;
@@ -166,7 +115,7 @@ export function getWaypoints(
     // A hidden person is not in the panel, so the line simply stops there.
     if (currentInst === undefined || !currentInst.person.fake) break;
     bridges.push(currentInst);
-    const next = nextEdge(family, panel, current, prevKey);
+    const next = nextEdge(family, current, prevKey, present, act);
     if (next === null) return null;
     const nextRel = family.relationships[next];
     if (nextRel === undefined) return null;
@@ -174,7 +123,7 @@ export function getWaypoints(
     const other = nextRel.from === current ? nextRel.to : nextRel.from;
     if (seen.has(other)) return null;
     seen.add(other);
-    const key = edgeKey(family, panel, next);
+    const key = edgeKey(family, next, present, act);
     keys.push(key);
     prevKey = key;
     current = other;
@@ -190,7 +139,7 @@ export function getWaypoints(
     const rInst = inst(r.from);
     if (rInst === undefined) return;
     if (!relationshipActive(r, act)) return;
-    if (keySet.has(edgeKey(family, panel, i)) && !rInst.person.fake) {
+    if (keySet.has(edgeKey(family, i, present, act)) && !rInst.person.fake) {
       owner = Math.min(owner, i);
     }
   });
@@ -199,14 +148,18 @@ export function getWaypoints(
   // A parent line with a co-parent starts between the two parents.
   let start: Stop;
   if (rel.type === "parent") {
-    const parents = parentSetOf(family, panel, rel.to);
+    const parents = parentSetOf(family, rel.to, present, act);
     if (parents.length > 1) {
       const insts = parents.map((id) => requireInstance(panel, id));
       const first = insts[0];
       if (first === undefined) return null;
+      const sorted = [...insts].sort((a, b) => a.x - b.x);
+      const left = sorted[0];
+      const right = sorted[sorted.length - 1];
+      if (left === undefined || right === undefined) return null;
       start = {
         kind: "coparent",
-        x: insts.reduce((s, p) => s + p.x, 0) / insts.length,
+        x: (left.x + left.width / 2 + (right.x - right.width / 2)) / 2,
         y: Math.max(...insts.map((p) => p.y)),
         gen: first.person.generation,
       };

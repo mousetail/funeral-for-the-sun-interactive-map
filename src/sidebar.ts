@@ -8,19 +8,30 @@
 //
 // Each connection leaves the centre of the selected person's name plate, runs
 // straight up (or down) its own parallel lane, then turns out to its person.
-// The lanes are staggered so no two ever overlap: the row nearest the selected
-// person takes the outermost lane and the farthest row the innermost, so a
-// line never crosses another.
+// The lanes form one centred, evenly spaced set, so no two ever overlap: the row
+// nearest the selected person takes the outermost lane and the farthest row the
+// innermost, so a line never crosses another.
 //
 // Which side a person lands on follows the tree's own logic: parents, killers
 // (people who killed the selected person) and partners go above; children and
 // victims (people the selected person killed) go below. The links are not
 // labelled. "killed" only ever appears here, never on the tree.
 //
+// People are grouped by kind of relationship, and two different kinds never
+// share a row. Read from the top of the diagram down, the groups are:
+// parents/ancestors, a killer, partners, then children/adoptees/descendants and
+// finally victims. A person can hold several roles at once (someone's mother and
+// their victim, say), so the same person may appear more than once.
+//
 // The panel shows a person's *whole* profile: every relationship and every fact,
 // regardless of the act slider, so it reads as a character reference rather than
 // a spoiler-safe view of the tree. Portraits, however, follow the act slider, so
 // the picture matches what the tree currently shows.
+//
+// Every person in the diagram is itself a link: clicking one opens their own
+// panel, so the sidebar doubles as a way to walk the family. The person being
+// viewed is reported through `onPersonChange`, which the page mirrors into the
+// URL hash so a profile can be linked to and survives a reload.
 
 import { esc, COLORS, polylinePath } from "./render.js";
 import {
@@ -32,10 +43,12 @@ import {
   NODE_H,
   NAME_TAG_DY,
   CORNER_RADIUS,
-  BUS_STAGGER,
 } from "./geometry.js";
 import { DIRECTIONAL_TYPES } from "./relationship-types.js";
-import { realEndsThroughBridges, visiblePhotos } from "./visibility.js";
+import type { RelationshipTypeId } from "./relationship-types.js";
+import { visiblePhotos } from "./visibility.js";
+import { bridgeChainEnds } from "./bridges.js";
+import type { Present } from "./bridges.js";
 import { photoKey } from "./photos.js";
 import type { Sprite, SpriteCell } from "./render.js";
 import type { Family, Person, Relationship } from "./parse.js";
@@ -55,9 +68,11 @@ export interface SidebarOptions {
   // re-rendered once the sheet loads or the act changes.
   getSprite: () => Sprite | null;
   getAct: () => number;
-  // Called whenever the panel opens or closes, so the page can shift other
-  // fixed UI (legend, controls) clear of it.
-  onOpenChange: (open: boolean) => void;
+  // Called whenever the person being viewed changes: with their id when the
+  // panel opens or navigates, and with null when it closes. The page uses this
+  // to shift other fixed UI (legend, controls) clear of the panel and to mirror
+  // the current person into the URL hash.
+  onPersonChange: (personId: string | null) => void;
 }
 
 // Diagram geometry. Rows are spaced more tightly than the tree's, since the
@@ -81,11 +96,24 @@ const SIDE = {
   nodeW: Math.max(NODE_W, MAX_PHOTOS * PHOTO_D + PHOTO_PAD),
 };
 
+// The gap between neighbouring lanes of a bus. The lanes form a centred, evenly
+// spaced set, so a person with one parent and two partners gets a lane straight
+// up the middle (the parent, always the topmost row) and one LANE_MARGIN either
+// side (the partners); with two parents the two innermost lanes sit LANE_MARGIN/2
+// either side of the centre. The spacing is only tightened when so many lanes
+// would otherwise reach the plates.
+const LANE_MARGIN = 20;
+
 // One person connected to the selected person, and the side they sit on.
 interface SideEdge {
   person: Person;
   above: boolean;
   color: string;
+  dashed: boolean;
+  // Which row group the edge belongs to, counted outward from the selected
+  // person (0 is the row nearest them). Different kinds of relationship never
+  // share a row, so each group starts on a fresh row.
+  group: number;
 }
 
 // A node placed in the diagram, with the lane its connection runs along.
@@ -95,11 +123,15 @@ interface SideNode {
   y: number;
   laneX: number;
   color: string;
+  dashed: boolean;
 }
 
 function primaryName(person: Person): string {
   return person.names[0]?.name ?? person.id;
 }
+
+// The sidebar is a character reference, so it shows everyone regardless of act.
+const everyone: Present = () => true;
 
 // Whether a relationship puts the other person above the selected person.
 // Partners are symmetric and go above; a directional type puts the other person
@@ -110,6 +142,21 @@ function relIsAbove(rel: Relationship, centerId: string): boolean {
   return rel.to === centerId;
 }
 
+// The row group a relationship belongs to, counted outward from the selected
+// person (0 is the row nearest them). Read from the top of the diagram down,
+// the order is: parents/ancestors, a killer, partners, then children/adoptees/
+// descendants and finally victims. So above, parents sit farthest out and
+// partners nearest; below, children sit nearest and victims farthest.
+function rowGroup(type: RelationshipTypeId, above: boolean): number {
+  if (above) {
+    if (type === "lovers" || type === "marriage") return 0;
+    if (type === "killed") return 1;
+    return 2; // parent, adoption, ancestors
+  }
+  if (type === "killed") return 1;
+  return 0; // parent, adoption, ancestors
+}
+
 // Group the relationships that touch `person` into the people shown above and
 // below, collapsing any bridge chains back to the real people they connect.
 //
@@ -118,24 +165,32 @@ function relIsAbove(rel: Relationship, centerId: string): boolean {
 // merged into one. The same person can therefore appear more than once.
 function classify(family: Family, person: Person): { above: SideEdge[]; below: SideEdge[] } {
   const byRole = new Map<string, SideEdge>();
-  family.relationships.forEach((rel) => {
+  family.relationships.forEach((rel, relIndex) => {
     const otherId =
       rel.from === person.id ? rel.to : rel.to === person.id ? rel.from : null;
     if (otherId === null) return;
     const other = family.personById.get(otherId);
     if (other === undefined) return;
     const above = relIsAbove(rel, person.id);
-    const color = family.relationshipTypes[rel.type].color;
-    // A bridge is never drawn; collapse its chain to the real people it links.
+    const style = family.relationshipTypes[rel.type];
+    // A bridge is never drawn; collapse its chain to the real people it links,
+    // walking away from the selected person so a co-parent is not mistaken for a
+    // descendant.
     const ends = other.fake
-      ? realEndsThroughBridges(family, otherId, person.id, family.maxAct)
+      ? bridgeChainEnds(family, relIndex, person.id, everyone, family.maxAct)
       : [otherId];
     for (const endId of ends) {
       const endPerson = family.personById.get(endId);
       if (endPerson === undefined) continue;
       const roleKey = endId + "|" + rel.type + "|" + (above ? "a" : "b");
       if (byRole.has(roleKey)) continue;
-      byRole.set(roleKey, { person: endPerson, above, color });
+      byRole.set(roleKey, {
+        person: endPerson,
+        above,
+        color: style.color,
+        dashed: style.dashed,
+        group: rowGroup(rel.type, above),
+      });
     }
   });
 
@@ -145,57 +200,82 @@ function classify(family: Family, person: Person): { above: SideEdge[]; below: S
     if (edge.above) above.push(edge);
     else below.push(edge);
   }
-  // Stable order, so the diagram does not reshuffle between renders.
+  // Stable order, so the diagram does not reshuffle between renders: by row
+  // group first, then by the tree's own generation/order.
   const cmp = (a: SideEdge, b: SideEdge): number =>
-    a.person.generation - b.person.generation || a.person.order - b.person.order;
+    a.group - b.group ||
+    a.person.generation - b.person.generation ||
+    a.person.order - b.person.order;
   above.sort(cmp);
   below.sort(cmp);
   return { above, below };
 }
 
 // Lay a group of people out two to a row, starting at the row nearest the
-// selected person and moving outward. Each person gets a lane on their own side
-// of the centre line, staggered so no two lanes overlap. `dir` is -1 for above,
-// +1 for below.
+// selected person and moving outward. `dir` is -1 for above, +1 for below.
 //
-// The nearest row takes the lane farthest from the centre and the farthest row
-// the lane nearest it. A line to a nearer person therefore runs outside the
-// lane of every person beyond it, so the horizontal run out to a node never
-// crosses another line's vertical run.
+// A fresh row starts whenever the relationship group changes, so two different
+// kinds of relationship never share a row, and every two people within a group.
+//
+// The lanes form one centred, evenly spaced set of `LANE_MARGIN`-wide steps: the
+// nearest row takes the outermost lane on its side and the farthest row the
+// innermost, so a line to a nearer person runs outside the lane of every person
+// beyond it and the horizontal run out to a node never crosses another line's
+// vertical run. Because the set is centred, the two innermost lanes are always
+// the same distance from the centre line, whether or not the left and right
+// sides hold the same number of people.
 function place(edges: SideEdge[], dir: -1 | 1): SideNode[] {
-  const leftCount = Math.ceil(edges.length / 2);
-  const rightCount = Math.floor(edges.length / 2);
-  const lanes = Math.max(leftCount, rightCount);
+  const rows: { edge: SideEdge; row: number; left: boolean }[] = [];
+  let row = 0;
+  let slot = 0;
+  let lastGroup = -1;
+  for (const edge of edges) {
+    if (edge.group !== lastGroup || slot === 2) {
+      row += 1;
+      slot = 0;
+      lastGroup = edge.group;
+    }
+    rows.push({ edge, row, left: slot === 0 });
+    slot += 1;
+  }
+
   // The lanes share the fixed gap between the centre line and the plates. Keep
-  // the tree's stagger while it fits, tightening it only for a person with so
-  // many connections that the lanes would otherwise reach the plates.
+  // the full LANE_MARGIN spacing while it fits, tightening it only for a person
+  // with so many connections that the outermost lane would reach the plates.
+  const n = rows.length;
   const laneSpan = SIDE.colOffset - SIDE.nodeW / 2 - SIDE.laneMargin;
-  const stagger = lanes > 0 ? Math.min(BUS_STAGGER, laneSpan / lanes) : BUS_STAGGER;
+  const spacing = n > 1 ? Math.min(LANE_MARGIN, (2 * laneSpan) / (n - 1)) : LANE_MARGIN;
+  // Lane j of n, centred on the middle of the set.
+  const laneAt = (j: number): number => (j - (n - 1) / 2) * spacing;
+
   let leftIndex = 0;
   let rightIndex = 0;
-  return edges.map((edge, i) => {
-    const row = Math.floor(i / 2) + 1;
-    const left = i % 2 === 0;
-    const lane = left ? leftCount - 1 - leftIndex++ : rightCount - 1 - rightIndex++;
+  return rows.map(({ edge, row, left }) => {
+    // Left people take the lanes from the left end of the set, right people from
+    // the right end; the nearest row is first, so it gets the outermost lane.
+    const laneX = left ? laneAt(leftIndex++) : laneAt(n - 1 - rightIndex++);
     return {
       person: edge.person,
       x: left ? -SIDE.colOffset : SIDE.colOffset,
       y: dir * row * SIDE.rowH,
-      laneX: (left ? -1 : 1) * stagger * (lane + 1),
+      laneX,
       color: edge.color,
+      dashed: edge.dashed,
     };
   });
 }
 
 // A person's portraits over a name plate, matching the tree's node style. Up to
 // `SIDE.maxPhotos` of the portraits revealed by `act` are shown side by side,
-// centred on the plate; the oldest ones are kept when there are more.
+// centred on the plate; the oldest ones are kept when there are more. When
+// `interactive` is set the node is wrapped in a link to the person's own panel.
 function renderPersonNode(
   person: Person,
   x: number,
   y: number,
   sprite: Sprite | null,
-  act: number
+  act: number,
+  interactive: boolean
 ): string {
   const top = y - NODE_H / 2;
   const plateTop = top + PHOTO_D - PHOTO_OVERLAP;
@@ -221,15 +301,21 @@ function renderPersonNode(
   }
 
   parts.push(
-    `<rect x="${(x - SIDE.nodeW / 2).toFixed(1)}" y="${plateTop.toFixed(1)}" ` +
-      `width="${SIDE.nodeW}" height="${PLATE_H}" rx="9" fill="${COLORS.plate}" ` +
-      `stroke="${COLORS.plateEdge}" stroke-width="1.5"/>`
+    `<rect class="person-diagram-plate" x="${(x - SIDE.nodeW / 2).toFixed(1)}" ` +
+      `y="${plateTop.toFixed(1)}" width="${SIDE.nodeW}" height="${PLATE_H}" rx="9" ` +
+      `fill="${COLORS.plate}" stroke="${COLORS.plateEdge}" stroke-width="1.5"/>`
   );
   parts.push(
     `<text x="${x.toFixed(1)}" y="${(plateTop + 34).toFixed(1)}" text-anchor="middle" ` +
       `font-size="15" fill="${COLORS.plateText}">${esc(primaryName(person))}</text>`
   );
-  return parts.join("");
+  const body = parts.join("");
+  if (!interactive) return body;
+  return (
+    `<g class="person-diagram-node" data-person-id="${esc(person.id)}" ` +
+    `role="button" tabindex="0" aria-label="${esc(primaryName(person))}">` +
+    `${body}</g>`
+  );
 }
 
 // One side's connections. Each line leaves the centre of the selected person's
@@ -253,7 +339,8 @@ function renderBus(nodes: SideNode[]): string {
     ];
     parts.push(
       `<path d="${polylinePath(points, CORNER_RADIUS)}" fill="none" stroke="${n.color}" ` +
-        `stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
+        `stroke-width="3" stroke-linecap="round" stroke-linejoin="round"` +
+        `${n.dashed ? ` stroke-dasharray="2 7"` : ""}/>`
     );
   }
   return parts.join("");
@@ -294,8 +381,8 @@ function renderDiagram(
   // Lines first, so the nodes cover their ends.
   parts.push(renderBus(aboveNodes));
   parts.push(renderBus(belowNodes));
-  for (const n of all) parts.push(renderPersonNode(n.person, n.x, n.y, sprite, act));
-  parts.push(renderPersonNode(person, 0, 0, sprite, act));
+  for (const n of all) parts.push(renderPersonNode(n.person, n.x, n.y, sprite, act, true));
+  parts.push(renderPersonNode(person, 0, 0, sprite, act, false));
 
   return (
     `<svg class="person-diagram" xmlns="http://www.w3.org/2000/svg" ` +
@@ -335,7 +422,7 @@ function renderContent(
 }
 
 export function setupSidebar(options: SidebarOptions): Sidebar {
-  const { family, body, panel, closeButton, getSprite, getAct, onOpenChange } = options;
+  const { family, body, panel, closeButton, getSprite, getAct, onPersonChange } = options;
   let currentId: string | null = null;
 
   function render(): void {
@@ -350,16 +437,17 @@ export function setupSidebar(options: SidebarOptions): Sidebar {
     panel.hidden = true;
     body.innerHTML = "";
     currentId = null;
-    onOpenChange(false);
+    onPersonChange(null);
   }
 
   function open(personId: string): void {
     if (family.personById.get(personId) === undefined) return;
+    if (personId === currentId && !panel.hidden) return;
     currentId = personId;
     render();
     panel.hidden = false;
     panel.scrollTop = 0;
-    onOpenChange(true);
+    onPersonChange(personId);
   }
 
   // Re-render the open panel, e.g. after the portrait sheet loads or the act
@@ -367,6 +455,28 @@ export function setupSidebar(options: SidebarOptions): Sidebar {
   function refresh(): void {
     if (!panel.hidden) render();
   }
+
+  // The person a diagram node points at, if the event landed on one.
+  function personIdFromEvent(event: Event): string | null {
+    const target = event.target;
+    if (!(target instanceof Element)) return null;
+    const node = target.closest("[data-person-id]");
+    return node?.getAttribute("data-person-id") ?? null;
+  }
+
+  // Every person in the diagram is a link to their own panel, so the sidebar
+  // doubles as a way to walk the family.
+  body.addEventListener("click", function (event) {
+    const id = personIdFromEvent(event);
+    if (id !== null) open(id);
+  });
+  body.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const id = personIdFromEvent(event);
+    if (id === null) return;
+    event.preventDefault();
+    open(id);
+  });
 
   closeButton.addEventListener("click", close);
   document.addEventListener("keydown", function (event) {
