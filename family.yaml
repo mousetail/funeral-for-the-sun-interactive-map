@@ -84,7 +84,7 @@ trees:
 #     it is used; a name may also have only one of the two).
 people:
   # --- Generation 0 --------------------------------------------------------
-  - id: taracko
+  - id: taracko-lilac-singer
     names: "Taracko Lilac Singer"
     trees: [solanor]
     generation: 0
@@ -94,7 +94,7 @@ people:
     facts:
       - Mostly known as Tarsucui's father, seems generally opposed to the Spanish infiltration, but
         trusts Tarsucui to take care of it.
-  - id: panfilo
+  - id: panfilo-vasconcelos
     names: ["Panfílo Vascacelos"]
     generation: 0
     trees: [solanor]
@@ -103,7 +103,7 @@ people:
         act: 8
     facts:
       - Panfilo is a doctor
-  - id: franco-true-sr
+  - id: franco-solanor-sr
     names: ["Franco Solanor"]
     generation: 0
     trees: [true-solanor]
@@ -115,12 +115,13 @@ people:
   - id: efrain-vallejo
     names: ["Efraín Vallejo"]
     trees: [vallejo]
+    generation: 0
     photos:
       - name: efrainvallejo
         act: 8
 
   # --- Generation 1 --------------------------------------------------------
-  - id: xenacko
+  - id: xenacko-red-actor
     names: ["Xenacko Red Actor"]
     generation: 1
     trees: [solanor]
@@ -129,7 +130,7 @@ people:
         act: 8
       - name: xenacko(older)
         act: 8
-  - id: tarsucui
+  - id: tarsucui-red-actor
     names: ["Tarsucui Red Actor"]
     generation: 1
     trees: [solanor]
@@ -141,7 +142,9 @@ people:
       - name: tarsicui(monster)
         act: 8
     facts:
-  - id: esteban
+      - Presumably the actor cuixtalli is what gives her and the others the power to turn in to monsters
+      - Likely, the San Tarsilio myth was based on her transformation
+  - id: esteban-vasconcelos
     names: ["Estaban Vasconcelos", "Tipitayec"]
     generation: 1
     trees: [solanor]
@@ -162,7 +165,7 @@ people:
       - name: hernandozuniga
         act: 8
 
-  - id: franco-true-jr
+  - id: franco-solanor-jr
     names: ["Franco Solanor"]
     generation: 1
     trees: [true-solanor]
@@ -177,7 +180,7 @@ people:
       - name: velascoarango(past)
         act: 8
 
-  - id: niktue
+  - id: niktue-red-witness
     names: ["Niktue Red Witness"]
     generation: 1
     trees: [niktue-tockuiye]
@@ -186,7 +189,7 @@ people:
         act: 8
       - name: niktue(older)
         act: 8
-  - id: tockuiye
+  - id: tockuiye-red-singer
     names: [Tockuiye Red Singer]
     generation: 1
     trees: [niktue-tockuiye]
@@ -197,14 +200,14 @@ people:
         act: 8
 
   # --- Generation 2 --------------------------------------------------------
-  - id: racuixe
+  - id: racuixe-white-singer
     names: ["Racuixe White Singer"]
     generation: 2
     trees: [solanor]
     photos:
       - name: racuixe
         act: 8
-  - id: xenacui
+  - id: xenacui-white-actor
     names: ["Xenacui White Actor"]
     generation: 2
     trees: [solanor]
@@ -216,7 +219,7 @@ people:
   - id: aural-bridge-2
     generation: 2
     trees: [solanor]
-  - id: franco2
+  - id: franco-solanor-ii
     names: ["Franco Solanor II", "Franco Solanor"]
     generation: 2
     trees: [solanor]
@@ -234,7 +237,7 @@ people:
       - name: isabelazuniga
         act: 8
 
-  - id: aural
+  - id: aural-vasconcelos
     names:
       - "Aural Vasconcelos"
       - { name: "Aural White Witness", act: 8}
@@ -253,7 +256,7 @@ people:
       - name: auralvasconceloscat
         act: 3
 
-  - id: aurelio
+  - id: aurelio-white-witness
     names: [{name: "Aurelio White Witness", act: 8}, {name: "Cedro", act: 3}]
     generation: 2
     trees: [solanor]
@@ -290,7 +293,7 @@ people:
   - id: arango-bridge
     generation: 3
     trees: [arango]
-  - id: franco3
+  - id: franco-solanor-iii
     names: ["Franco Solanor III"]
     generation: 3
     photos:
@@ -308,7 +311,10 @@ people:
         act: 6
       - name: joseordonez
         act: 6
-  - id: franco15
+    facts:
+      - Missing his pinky finger
+      - Presumably dies some time between Marta's wedding and her death, since only Aaral is mentioned at the funeral
+  - id: franco-solanor-xv
     names: ["Franco Solanor XV"]
     generation: 4
     trees: [solanor]
@@ -412,7 +418,7 @@ people:
   - id: lucho-herrera-bridge-2
     generation: 5
     trees: [herrera]
-  - id: penelope
+  - id: penelope-solanor
     names: ["Penelope Solanor"]
     generation: 5
     trees: [solanor, herrera]
@@ -422,7 +428,7 @@ people:
     facts:
       - Claims Lucho is "not her first" fling.
 
-  - id: guerra
+  - id: guerra-solanor
     names: ["Guerra Solanor"]
     generation: 5
     trees: [solanor]
@@ -431,8 +437,12 @@ people:
         act: 6
       - name: guerrerosolanor
         act: 4
-
-  - id: marta
+    facts:
+      - According to a newspaper article, he is expected to become
+        the National Security Secretary. That is presumably what gives
+       him the power to call in the army and burn down Cerre Millagroso
+       at the end
+  - id: marta-ordonez
     names: ["Marta Ordóñez"]
     generation: 5
     trees: [solanor]
@@ -441,8 +451,13 @@ people:
         act: 6
       - name: martaordoñez
         act: 3
-
-  - id: franco16
+    facts:
+      - At first, Marta seems very supportive of progress, even making fun of Franco for
+       entertaining superstitions. Years after her wedding, she starts seeing visions,
+       eventually causing her to ask her mother Aural for guidance. A few years later,
+       Aural and the other Tarsilistas burn her to death in an attempt to turn her in to
+       a monster.
+  - id: franco-solanor-xvi
     names:
       - name: Franco Solanor
         until: 4
@@ -491,7 +506,7 @@ people:
         act: 6
 
   # --- Generation 6 --------------------------------------------------------
-  - id: jose
+  - id: jose-solanor
     names: ["José Solanor"]
     generation: 6
     trees: [solanor]
@@ -509,7 +524,7 @@ people:
     photos:
       - name: lazaroherrera
         act: 3
-  - id: martha
+  - id: marta-rutherford
     names: ["Marta Rutherford", "Marta Solanor"]
     generation: 6
     trees:
@@ -546,7 +561,10 @@ people:
     photos:
       - name: johnnyrutherford
         act: 7
-
+    facts:
+      - Albert Rutherford's will mentions under no circumstance to give the oil field
+        to Johnny Rutherford, so it's unclear why Johnny is here. Perhaps all earlier
+        family members who came here where scared away by the butterfly lady.
   - id: lucy-rutherford
     names: [Lucy Rutherford]
     generation: 6
@@ -554,12 +572,14 @@ people:
     trees: [rutherford]
     photos: []
 
-  - id: oscar
+  - id: oscar-solanor
     names: ["Oscar Solanor"]
     generation: 6
     trees: [solanor, acosta]
     facts:
-      - "Actively protested against the regime, including being arrested several times."
+      - "Goes by Oscar Herrera when protesting against the regime."
+      - The magazine under his his med mentionds he has already been arrested 7 times
+        for protesting Viriligo's dictatorship.
     photos:
       - name: oscarsolanorbaby
         act: 3
@@ -570,8 +590,8 @@ people:
       - name: martaordoñez(monster)
         act: 1
 
-  - id: carmen-acosta
-    names: ["Carmen Acosta", "Carmelo Acosta"]
+  - id: carmelo-acosta
+    names: ["Carmelo Acosta", "Carmen Acosta"]
     generation: 6
     trees: [solanor, acosta]
     photos:
@@ -579,7 +599,11 @@ people:
         act: 1
       - name: carmenacosta
         act: 1
-
+    facts:
+      - Presumably named after Carmen Santos, a mentor of Valeria Diaz
+      - Is a trans man, not a trans woman. Evidence for this includes his diary saying
+        "I wish I could play pretend again", and his parner oscar using he/him pronouns
+       for carmello while Valeria and Franco Solanor, who are not supportive, use she/her.
   # --- Generation 7 --------------------------------------------------------
   - id: madeline-rutherford
     names:
@@ -598,7 +622,7 @@ people:
       - name: butterflylady
         act: 7
 
-  - id: eduardo
+  - id: eduardo-rivera
     names: ["Eduardo Rivera"]
     generation: 7
     trees: [rutherford, solanor, herrera]
@@ -606,7 +630,7 @@ people:
       - name: eduardorivera
         act: 7
 
-  - id: chiara
+  - id: chiara-rutherford
     names:
       - name: Chiara
         until: 2
@@ -621,7 +645,7 @@ people:
       - name: chiararutherford(older)
         act: 7
 
-  - id: riley
+  - id: riley-freeman
     names: ["Riley Freeman"]
     generation: 7
     trees: [rutherford, solanor]
@@ -630,7 +654,9 @@ people:
         act: 7
       - name: alexfreeman(mustache)
         act: 7
-
+    facts:
+      - Johnny's notes say to make Riley Freeman employee of the month for this lead. Riley
+        knew about this place from his previous trip here to try and mind Maddie/Madeline Rutherford.
   - id: cooper-rutherford
     names: ["Cooper Rutherford"]
     generation: 7
@@ -654,7 +680,7 @@ people:
         act: 7
 
   # --- Generation 8 --------------------------------------------------------
-  - id: nayla
+  - id: nayla-rivera
     names: ["Nayla Rivera"]
     generation: 8
     trees: [rutherford, solanor, herrera]
@@ -668,52 +694,86 @@ relationships:
   # A connection with no `act` shows as soon as both of its people are on
   # stage. A connection with an `act` stays hidden until the slider reaches it,
   # even when both people are already visible.
-  # --- Vasconcelos ---------------------------------------------------------
-  - { type: parent,   from: panfilo,  to: esteban }
-  - { type: parent,   from: taracko,  to: tarsucui }
-  - { type: marriage, from: esteban,  to: tarsucui }
-  - { type: marriage, from: xenacko,  to: tarsucui }
+  #
+  # `killed` is directional (from killer to victim) and is shown only in a
+  # person's sidebar, never on the tree itself.
+  #
+  # Relationships are grouped by generation, using the lower of the two
+  # people's generation numbers.
+
+  # --- Generation 0 ---
+  - { type: parent,   from: panfilo-vasconcelos,  to: esteban-vasconcelos }
+  - { type: parent,   from: taracko-lilac-singer,  to: tarsucui-red-actor }
+  - { type: parent, from: franco-solanor-sr, to: franco-solanor-jr }
+  - { type: killed, from: velasco-arango-old, to: taracko-lilac-singer }
+  - { type: killed, from: taracko-lilac-singer, to: esteban-vasconcelos }
+  - { type: killed, from: efrain-vallejo, to: racuixe-white-singer }
+  - { type: killed, from: taracko-lilac-singer, to: efrain-vallejo }
+
+  # --- Generation 1 ---
+  - { type: marriage, from: esteban-vasconcelos,  to: tarsucui-red-actor }
+  - { type: marriage, from: xenacko-red-actor,  to: tarsucui-red-actor }
   - { type: parent, from: hernando-zuniga,  to: isabel-zuniga }
-  - { type: marriage, from: niktue,  to: tockuiye }
-  - { type: parent,   from: esteban,  to: franco2 }
-  - { type: parent,   from: tarsucui,  to: franco2 }
-  - { type: parent,   from: esteban,  to: aural-bridge-2 }
-  - { type: parent,   from: tarsucui,  to: aural-bridge-2 }
-  - { type: parent,   from: aural-bridge-2,  to: aural-bridge-3 }
-  - { type: parent,   from: aural-bridge-3,  to: aural }
-  - { type: parent,   from: aural,  to: marta }
-  - { type: parent,   from: esteban,  to: aurelio }
-  - { type: parent,   from: tarsucui,  to: aurelio }
-  - { type: parent,   from: xenacko,  to: xenacui }
-  - { type: parent,   from: tarsucui,  to: xenacui }
-  - { type: marriage, from: xenacui,  to: racuixe }
-
-  # True Solanor and Arango
-  - { type: parent, from: franco-true-sr, to: franco-true-jr }
+  - { type: marriage, from: niktue-red-witness,  to: tockuiye-red-singer }
+  - { type: parent,   from: esteban-vasconcelos,  to: franco-solanor-ii }
+  - { type: parent,   from: tarsucui-red-actor,  to: franco-solanor-ii }
+  - { type: parent,   from: esteban-vasconcelos,  to: aural-bridge-2 }
+  - { type: parent,   from: tarsucui-red-actor,  to: aural-bridge-2 }
+  - { type: parent,   from: esteban-vasconcelos,  to: aurelio-white-witness }
+  - { type: parent,   from: tarsucui-red-actor,  to: aurelio-white-witness }
+  - { type: parent,   from: xenacko-red-actor,  to: xenacui-white-actor }
+  - { type: parent,   from: tarsucui-red-actor,  to: xenacui-white-actor }
   - { type: parent, from: velasco-arango-old, to: jose-arango-old}
+  - { type: killed, from: tarsucui-red-actor, to: jose-arango-old }
+  - { type: killed, from: tarsucui-red-actor, to: hernando-zuniga }
+  - { type: killed, from: franco-solanor-ii, to: tarsucui-red-actor }
+  - { type: killed, from: tockuiye-red-singer, to: velasco-arango-old }
+  - { type: killed, from: velasco-arango-old, to: tockuiye-red-singer }
+  - { type: killed, from: hernando-zuniga, to: niktue-red-witness }
 
-  # --- Solanor line --------------------------------------------------------
-  - { type: marriage, from: franco2,  to: isabel-zuniga }
-  - { type: parent,   from: franco2,  to: franco3 }
-  - { type: parent,   from: isabel-zuniga,   to: franco3 }
-  - { type: ancestors, from: franco3, to: franco15 }
+  # --- Generation 2 ---
+  - { type: parent,   from: aural-bridge-2,  to: aural-bridge-3 }
+  - { type: marriage, from: xenacui-white-actor,  to: racuixe-white-singer }
+  - { type: marriage, from: franco-solanor-ii,  to: isabel-zuniga }
+  - { type: parent,   from: franco-solanor-ii,  to: franco-solanor-iii }
+  - { type: parent,   from: isabel-zuniga,   to: franco-solanor-iii }
+  - { type: ancestors, from: jose-arango-old, to: arango-bridge}
+  - { type: ancestors, from: jose-arango-old, to: emiliano-arango}
+  - { type: killed, from: jose-arango-old, to: isabel-zuniga }
 
+  # --- Generation 3 ---
+  - { type: parent,   from: aural-bridge-3,  to: aural-vasconcelos }
+  - { type: ancestors, from: franco-solanor-iii, to: franco-solanor-xv }
   - { type: parent, from: rosa-ramirez, to: 'jose-ordonez'}
-  - { type: marriage, from: aural, to: 'jose-ordonez'}
-  - { type: parent,   from: franco15, to: penelope }
-  - { type: parent,   from: franco15, to: franco16 }
-  - { type: parent,   from: franco15, to: guerra }
+  - { type: ancestors, from: arango-bridge, to: velasco-arango}
 
-  - { type: marriage, from: franco16, to: marta }
-  - { type: marriage, from: franco16, to: serena-arango }
-  - { type: parent,   from: franco16, to: jose }
-  - { type: parent,   from: marta,    to: jose }
-  - { type: parent,   from: franco16, to: martha }
-  - { type: parent,   from: marta,    to: martha }
-  - { type: parent,   from: franco16, to: oscar }
-  - { type: parent,   from: serena-arango,   to: oscar }
+  # --- Generation 4 ---
+  - { type: parent,   from: aural-vasconcelos,  to: marta-ordonez }
+  - { type: marriage, from: aural-vasconcelos, to: 'jose-ordonez'}
+  - { type: parent,   from: franco-solanor-xv, to: penelope-solanor }
+  - { type: parent,   from: franco-solanor-xv, to: franco-solanor-xvi }
+  - { type: parent,   from: franco-solanor-xv, to: guerra-solanor }
+  - { type: marriage, from: carmen-santos, to: lucho-herrera}
+  - { type: lovers, from: lucho-herrera-bridge-2, to: lucho-herrera-bridge-1}
+  - { type: lovers, from: lucho-herrera, to: lucho-herrera-bridge-1}
+  - { type: parent, from: carmen-santos, to: amadis-herrera}
+  - { type: parent, from: lucho-herrera, to: amadis-herrera}
+  - { type: parent, from: velasco-arango, to: jose-arango}
+  - { type: parent, from: velasco-arango, to: serena-arango}
+  - { type: killed, from: jose-solanor, to: aural-vasconcelos }
+  - { type: killed, from: jose-arango, to: lucho-herrera }
+  - { type: killed, from: carmen-santos, to: jose-arango }
+  - { type: killed, from: guerra-solanor, to: carmen-santos }
 
-  # --- Rutherford / Herrera ------------------------------------------------
+  # --- Generation 5 ---
+  - { type: marriage, from: franco-solanor-xvi, to: marta-ordonez }
+  - { type: marriage, from: franco-solanor-xvi, to: serena-arango }
+  - { type: parent,   from: franco-solanor-xvi, to: jose-solanor }
+  - { type: parent,   from: marta-ordonez,    to: jose-solanor }
+  - { type: parent,   from: franco-solanor-xvi, to: marta-rutherford }
+  - { type: parent,   from: marta-ordonez,    to: marta-rutherford }
+  - { type: parent,   from: franco-solanor-xvi, to: oscar-solanor }
+  - { type: parent,   from: serena-arango,   to: oscar-solanor }
   - { type: marriage, from: albert-rutherford, to: nicole-rutherford}
   - { type: parent, from: albert-rutherford, to: brian-rutherford}
   - { type: parent, from: albert-rutherford, to: nate-rutherford}
@@ -723,73 +783,38 @@ relationships:
   - { type: parent, from: nicole-rutherford, to: brian-rutherford}
   - { type: parent, from: nicole-rutherford, to: lucy-rutherford}
   - { type: parent, from: nicole-rutherford, to: johnny-rutherford}
-  - { type: parent, from: brian-rutherford, to: cooper-rutherford}
-  - { type: parent, from: johnny-rutherford, to: sophie-rutherford}
-  - { type: lovers,   from: martha,   to: lazaro-herrera, act: 4 }
-  - { type: marriage, from: martha,   to: nate-rutherford }
-  - { type: parent,   from: martha,   to: madeline-rutherford, act: 3 }
-  - { type: parent,   from: lazaro-herrera, to: madeline-rutherford, act: 4 }
-  - { type: adoption, from: nate-rutherford, to: madeline-rutherford, act: 4 }
-  - { type: parent,   from: martha,   to: chiara, act: 3 }
-  - { type: parent,   from: nate-rutherford, to: chiara, act: 4 }
-  - { type: lovers,   from: chiara,   to: riley }
-  - { type: lovers, from: sophie-rutherford, to: anna-carpentier}
-
-  # --- Acosta / Rivera -----------------------------------------------------
-  - { type: lovers,   from: oscar,    to: carmen-acosta }
-  - { type: marriage, from: madeline-rutherford, to: eduardo }
-  - { type: parent,   from: madeline-rutherford, to: nayla }
-  - { type: parent,   from: eduardo,  to: nayla }
-
-  # --- Herrera ---
-  - { type: marriage, from: carmen-santos, to: lucho-herrera}
-  - { type: lovers, from: penelope, to: lucho-herrera-bridge-2}
-  - { type: lovers, from: lucho-herrera-bridge-2, to: lucho-herrera-bridge-1}
-  - { type: lovers, from: lucho-herrera, to: lucho-herrera-bridge-1}
-  - { type: parent, from: carmen-santos, to: amadis-herrera}
-  - { type: parent, from: lucho-herrera, to: amadis-herrera}
+  - { type: lovers, from: penelope-solanor, to: lucho-herrera-bridge-2}
   - { type: lovers, from: amadis-herrera, to: nicanor-perra}
   - { type: parent, from: amadis-herrera, to: lazaro-herrera}
   - { type: parent, from: nicanor-perra, to: lazaro-herrera}
-
-  # -- Diaz --
   - { type: marriage, from: valeria-diaz, to: joaquin-acosta}
-  - { type: parent, from: valeria-diaz, to: carmen-acosta}
-  - { type: parent, from: joaquin-acosta, to: carmen-acosta}
-
-  # -- Mendez --
+  - { type: parent, from: valeria-diaz, to: carmelo-acosta}
+  - { type: parent, from: joaquin-acosta, to: carmelo-acosta}
   - { type: lovers, from: enrique-pasarello, to: dayana-mendez }
+  - { type: killed, from: jose-arango, to: penelope-solanor }
+  - { type: killed, from: valeria-diaz, to: marta-ordonez }
+  - { type: killed, from: guerra-solanor, to: enrique-pasarello }
+  - { type: killed, from: franco-solanor-xvi, to: oscar-solanor}
 
-  # -- Arango --
-  - { type: ancestors, from: jose-arango-old, to: arango-bridge}
-  - { type: ancestors, from: jose-arango-old, to: emiliano-arango}
-  - { type: ancestors, from: arango-bridge, to: velasco-arango}
-  - { type: parent, from: velasco-arango, to: jose-arango}
-  - { type: parent, from: velasco-arango, to: serena-arango}
+  # --- Generation 6 ---
+  - { type: parent, from: brian-rutherford, to: cooper-rutherford}
+  - { type: parent, from: johnny-rutherford, to: sophie-rutherford}
+  - { type: lovers,   from: marta-rutherford,   to: lazaro-herrera, act: 4 }
+  - { type: marriage, from: marta-rutherford,   to: nate-rutherford }
+  - { type: parent,   from: marta-rutherford,   to: madeline-rutherford, act: 3 }
+  - { type: parent,   from: lazaro-herrera, to: madeline-rutherford, act: 4 }
+  - { type: adoption, from: nate-rutherford, to: madeline-rutherford, act: 4 }
+  - { type: parent,   from: marta-rutherford,   to: chiara-rutherford, act: 3 }
+  - { type: parent,   from: nate-rutherford, to: chiara-rutherford, act: 4 }
+  - { type: lovers,   from: oscar-solanor,    to: carmelo-acosta }
+  - { type: killed, from: jose-solanor, to: lazaro-herrera }
+  - { type: killed, from: oscar-solanor, to: nate-rutherford}
+  - { type: killed, from: oscar-solanor, to: jose-solanor}
+  - { type: killed, from: jose-solanor, to: carmelo-acosta}
 
-  # -- Killed (sidebar only) --
-  # Directional: `from` is the killer, `to` is the victim. Shown only in a
-  # person's sidebar, never on the tree.
-  - { type: killed, from: jose, to: aural }
-  - { type: killed, from: jose-arango-old, to: isabel-zuniga }
-  - { type: killed, from: velasco-arango-old, to: taracko }
-  - { type: killed, from: tarsucui, to: jose-arango-old }
-  - { type: killed, from: tarsucui, to: hernando-zuniga }
-  - { type: killed, from: taracko, to: esteban }
-  - { type: killed, from: efrain-vallejo, to: racuixe }
-  - { type: killed, from: taracko, to: efrain-vallejo }
-  - { type: killed, from: franco2, to: tarsucui }
-  - { type: killed, from: jose-arango, to: penelope }
-  - { type: killed, from: jose-arango, to: lucho-herrera }
-  - { type: killed, from: carmen-santos, to: jose-arango }
-  - { type: killed, from: valeria-diaz, to: marta }
-  - { type: killed, from: jose, to: lazaro-herrera }
-  - { type: killed, from: guerra, to: enrique-pasarello }
-  - { type: killed, from: oscar, to: nate-rutherford}
-  - { type: killed, from: oscar, to: jose}
-  - { type: killed, from: jose, to: carmen-acosta}
-  - { type: killed, from: jose, to: aural}
-  - { type: killed, from: franco16, to: oscar}
-  - { type: killed, from: tockuiye, to: velasco-arango-old }
-  - { type: killed, from: velasco-arango-old, to: tockuiye }
-  - { type: killed, from: hernando-zuniga, to: niktue }
+  # --- Generation 7 ---
+  - { type: lovers,   from: chiara-rutherford,   to: riley-freeman }
+  - { type: lovers, from: sophie-rutherford, to: anna-carpentier}
+  - { type: marriage, from: madeline-rutherford, to: eduardo-rivera }
+  - { type: parent,   from: madeline-rutherford, to: nayla-rivera }
+  - { type: parent,   from: eduardo-rivera,  to: nayla-rivera }
