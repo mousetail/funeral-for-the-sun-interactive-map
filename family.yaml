@@ -405,6 +405,8 @@ people:
       - name: valeriadiaz
         act: 4
     generation: 5
+    facts:
+      - Painted an elaborate mural in her home
   - id: amadis-herrera
     names: ["Amadis Herrera"]
     generation: 5
@@ -531,6 +533,9 @@ people:
         act: 1
       - name: josesolanor
         act: 2
+    facts:
+      - Named after José Oodíñez, his grandfather, an (unsuccesful) attempt by Franco Solanor
+        to break the curse of the Franco Solanors
   - id: lazaro-herrera
     names: ["Lázaro Herrera"]
     generation: 6
@@ -620,7 +625,8 @@ people:
       - Presumably named after Carmen Santos, a mentor of Valeria Diaz
       - Is a trans man, not a trans woman. Evidence for this includes his diary saying
         "I wish I could play pretend again", and his parner oscar using he/him pronouns
-       for carmello while Valeria and Franco Solanor, who are not supportive, use she/her.
+        for carmello while Valeria and Franco Solanor, who are not supportive, use she/her.
+      - Has a back tatoo of San Tarsilio, apperently given to her as a child.
   # --- Generation 7 --------------------------------------------------------
   - id: madeline-rutherford
     names:
@@ -638,7 +644,11 @@ people:
         act: 7
       - name: butterflylady
         act: 7
-
+    facts:
+      - Nayla told Cedro her mothers name was Nydia. Unclear where this fake name comes from.
+      - Uses Marta Herrera on her final trip to the village, or introduced herself to Anna Carpentier under that name. Marta
+        Herrera would be her mothers name has she been allowed to mary Lázaro and followed the american
+        naming convention.
   - id: eduardo-rivera
     names: ["Eduardo Rivera"]
     generation: 7
