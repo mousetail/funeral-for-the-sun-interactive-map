@@ -113,7 +113,8 @@ people:
       - name: francosolanor(fake)
         act: 8
     facts:
-      - The name sake of of the Solanors. Dies of unknown disease.
+      - The name sake of of the Solanors.
+      - Died from an unfamiliar plague.
   - id: efrain-vallejo
     names: ["Efraín Vallejo"]
     trees: [vallejo]
@@ -132,6 +133,8 @@ people:
         act: 8
       - name: xenacko(older)
         act: 8
+    facts:
+      - His final fate is unknown, presumed dead.
   - id: tarsucui-red-actor
     names: ["Tarsucui Red Actor"]
     generation: 1
@@ -733,9 +736,8 @@ relationships:
   - { type: parent,   from: taracko-lilac-singer,  to: tarsucui-red-actor }
   - { type: parent, from: franco-solanor-sr, to: franco-solanor-jr }
   - { type: killed, from: velasco-arango-old, to: taracko-lilac-singer }
-  - { type: killed, from: taracko-lilac-singer, to: esteban-vasconcelos }
   - { type: killed, from: efrain-vallejo, to: racuixe-white-singer }
-  - { type: killed, from: taracko-lilac-singer, to: efrain-vallejo }
+  - { type: killed, from: xenacko-red-actor, to: efrain-vallejo }
 
   # --- Generation 1 ---
   - { type: marriage, from: esteban-vasconcelos,  to: tarsucui-red-actor }
@@ -757,6 +759,7 @@ relationships:
   - { type: killed, from: tockuiye-red-singer, to: velasco-arango-old }
   - { type: killed, from: velasco-arango-old, to: tockuiye-red-singer }
   - { type: killed, from: hernando-zuniga, to: niktue-red-witness }
+  - { type: killed, from: xenacko-red-actor, to: esteban-vasconcelos }
 
   # --- Generation 2 ---
   - { type: parent,   from: aural-bridge-2,  to: aural-bridge-3 }
@@ -767,6 +770,7 @@ relationships:
   - { type: ancestors, from: jose-arango-old, to: arango-bridge}
   - { type: ancestors, from: jose-arango-old, to: emiliano-arango}
   - { type: killed, from: jose-arango-old, to: isabel-zuniga }
+  - { type: killed, from: jose-arango-old, to: xenacui-white-actor }
 
   # --- Generation 3 ---
   - { type: parent,   from: aural-bridge-3,  to: aural-vasconcelos }
