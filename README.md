@@ -10,9 +10,9 @@ All the details and relationships are stored in [family.yaml](./family.yaml). Th
 
 A tree is an entirely independent group of people. They are a way to keep this from devolving into a unreadable tangled mess of connections. Connections are only drawn between people in the same tree, and people can appear in multiple trees if appropriate. (eg. Oscar appears in both the Acosta and the Solanor tree)
 
-Each tree also has a `priority` (1 is highest). Priority never affects where a tree is placed: trees are packed left to right in the order they are listed, interleaving big and small trees to use the space well. Priority only decides who "owns" a shared character when the act slider changes: a tree is shown only while it still contributes at least one visible character that no higher-priority tree has already accounted for.
+Depending on the act number, some trees may be strict subsets of each other. For this reason, we have a `priority` system. The highest priority is 1, and it counts up. When tree only contains people already in a higher priority tree, we just hide the tree. This avoids, for example, showing a Rutherford tree in Act 2 which would just have Nate and Martha again who are already both in the Solanor tree.
 
-A tree's `label` can change over time using the same `act`/`until` windows as a person's names — e.g. the Solanors only become the False Solanors in act 8:
+A tree's `label` can change over time using the same `act`/`until` keys as a person's names, e.g. the Solanors only become the False Solanors in act 8. Unlike people, there can be only one name active at a time.
 
 ```yaml
 label:
@@ -24,13 +24,22 @@ label:
 
 A person has an id (user to reference them in connections), one or more names, what trees they appear in, and a generation number (which determined which column they appear in). In this document we order them by generation. Within a generation, we the order determined how they appear ordered in each tree, so we pick an order for visual appeal (eg. couples should appear together or the lines between them will intersect other people).
 
-The ID of a person is typically `first-last`. In some cases, I had to add some extra things to disambiguate (franco solanor, jose acosta, etc.). There are a few leftover from the original version the AI did that use only a first name. Sometimes I'm just inconsistent.
+The ID of a person is typically `first-last`. In some cases, I had to add some extra things to disambiguate (franco solanor, jose acosta, etc.).
 
-There are also bridges. They appear in the list of people but just exist to route connections through. For example, for Aural Vascencelos whose parents are many generations before her. In this case, we juse junctions to be able to finely control and reserve space for this line to go. You can recognize them because they have no name and no photos.
+There are also bridges. They appear in the list of people but just exist to route connections through. For example, for Aural Vascencelos whose parents are many generations before her. In this case, we use junctions/bridges to be able to finely control and reserve space for this line to go. You can recognize them because they have no name and no photos.
+
+The `facts` field is used for random trivia and speculation about a character. Ideally based on actual evidence from the game. (see [Person sidebar](#person-sidebar)).
+
+```yaml
+- id: oscar-solanor
+  names: ["Oscar Solanor"]
+  facts:
+    - "Actively protested against the regime, including being arrested several times."
+```
 
 ### Acts
 
-Acts can be given names with a top-level `acts:` map. The slider shows the current act's name beside the number, and a tooltip with the name rides above the thumb while dragging. Acts without a name just show as "Act N".
+I thought it would be fun to see the family tree evolve over time, so I divided the tree in acts `acts:`. I typically divide an act whenever you complete the checklist and need to talk to Cedro. The acts are named roughly after the area you unlock in this act.
 
 ```yaml
 acts:
@@ -38,9 +47,11 @@ acts:
   2: "Act Two"
 ```
 
-The story is revealed act by act, so the tree can be filtered to a point in the story. Four things can carry an act:
+Acts are also intended to be spoiler gates. If you are stuck on act 2 you can look at the map and find the full family tree at that stage without spoiling any later content.
 
-**Portraits** — the act they are first seen in:
+Acts effect the following things:
+
+1. **Portraits**: the act they are first seen in:
 
 ```yaml
 photos:
@@ -48,15 +59,15 @@ photos:
     act: 1
 ```
 
-A person appears once the slider reaches their earliest portrait's act, and only the portraits whose act has been reached are drawn (so a person "grows" as later portraits are revealed). A person can also carry `act:` on themselves to appear at that act even before any portrait is revealed — they then show with no pictures. This `act` does **not** affect the portraits (those stay gated by their own acts), so a character can be on stage and named while still picture-less until their portraits arrive. A person with neither portraits nor an act stays hidden until it is given one.
+2. **People**: The act they first appear in. If not explicitly specified, uses the act of their first portrait.
 
-**Tree memberships** — a person can join a tree partway through. Nate is only in the Rutherford tree at first and only shows up in the False Solanors tree from act 2:
+3. **Tree memberships**: Sometimes, a person even appearing in a certain family tree is a spoiler for a future relationships. A tree membership has a act number to prevent them from showing in a tree before the the relationship that links them to a tree is confirmed.
 
 ```yaml
 trees: [{id: solanor, act: 2}, rutherford]
 ```
 
-**Names** — a name can be switched on and off with `act` (first act used) and `until` (last act used). Franco XVI is called plain "Franco Solanor" until act 4, then his full name from act 5:
+4. **Names** — Sometimes, a persons "true" name or an alternate name is only revealed later. Uniquely, you can also use `until`, usually if a name is replaced by a more descriptive name and having both would be redundant.
 
 ```yaml
 names:
@@ -64,21 +75,31 @@ names:
   - {name: Franco Solanor XVI, act: 5}
 ```
 
-### Connections
-
-Last part of the file is connections. These are the traditional parent (unidirectional), lover, marriage, adoption, and ancestor. Some conections that the game strongly hints at but the machicacs do not confirm are in there as well.
-
-A connection shows up as soon as both of its people are on stage. A connection that would spoil something too early can carry its own `act:` and will stay hidden until the slider reaches it:
+5. **Relationships** can also be locked until a certain act number.
 
 ```yaml
-- { type: lovers, from: martha, to: lazaro-herrera, act: 4 }
+- { type: lovers, from: marta-rutherford, to: lazaro-herrera, act: 4 }
 ```
 
-Currently, connections are vaguely organized by family. Which is how the AI originally ordered them when it completely misunderstood what I meant by "trees". This is fixed now but for now the connections are still organized accordingly.
+### Connections
+
+Last part of the file is connections. These are family (parent, adoption, and ancestor), romantic (marriage and lovers), and killed.
+
+While direction does not matter that much in the tree view, try to keep the ordering consistent (parent to child, not the other way around).
+
+### Person sidebar
+
+Clicking a person opens a sidebar with a simplified diagram of everyone they are connected to, plus their `facts`. Unlike the tree, the sidebar shows a person's connections across *every* tree, and it ignores the act slider for connections (it is a character reference, so it may spoil later acts).
+
+Killed relationships are shown only in the side bar
+
+```yaml
+- { type: killed, from: someone, to: someone-else }
+```
 
 # Images
 
-The images have been extracted from the game pack. The version on github I have blurred the images waiting on Nico's permission, but if you download you can use your own unblurred images.
+The images have been extracted from the game pack.
 
 # Contributing
 
