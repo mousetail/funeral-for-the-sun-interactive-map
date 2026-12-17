@@ -454,7 +454,7 @@ function renderFactForm(): string {
     `<label class="fact-form-field">` +
     `<span class="fact-form-label">Add a fact</span>` +
     `<textarea class="fact-form-text" name="fact" rows="3" maxlength="2000"` +
-    ` placeholder="Something the game confirmd about this person, ideally mention where this information comes from"></textarea>` +
+    ` placeholder="Something the game confirmed about this person, ideally mention where this information comes from"></textarea>` +
     `</label>` +
     `<label class="fact-form-field">` +
     `<span>Your name (optional)</span>` +
