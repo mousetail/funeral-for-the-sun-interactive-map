@@ -97,6 +97,10 @@ Killed relationships are shown only in the side bar
 - { type: killed, from: someone, to: someone-else }
 ```
 
+### Suggesting facts
+
+We have a small form at the end of the side bar where people can suggest facts about characters. This uses FormSpree with Discord integration in the backend.
+
 # Images
 
 The images have been extracted from the game pack.

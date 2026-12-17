@@ -333,7 +333,8 @@ html, body {
 .person-diagram-node:focus-visible .person-diagram-plate { stroke: #c9a06a; stroke-width: 3; }
 .person-panel-facts {
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -341,7 +342,77 @@ html, body {
   line-height: 1.45;
   color: #3a2417;
 }
+.person-panel-fact {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  align-items: baseline;
+}
+.person-panel-fact::before { content: "\2022"; color: #6b563c; }
+.person-panel-fact-edit {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: #6b563c;
+  text-decoration: underline;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.person-panel-fact-edit:hover { color: #3a2417; }
+.person-panel-fact-edit:focus-visible { outline: 3px solid #c9a06a; outline-offset: 2px; border-radius: 3px; }
 .person-panel-empty { margin: 0; font-size: 14px; font-style: italic; color: #6b563c; }
+
+/* The "suggest a fact" form at the foot of the facts. */
+.fact-form { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.fact-form-lead { margin: 0; font-size: 12px; font-style: italic; color: #6b563c; }
+.fact-form-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6b563c; }
+.fact-form-text,
+.fact-form-name {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #c9b79c;
+  border-radius: 4px;
+  background: #fffdf7;
+  color: #3a2417;
+  font: inherit;
+  font-size: 14px;
+}
+.fact-form-text { min-height: 64px; resize: vertical; }
+.fact-form-text:focus-visible,
+.fact-form-name:focus-visible { outline: 3px solid #c9a06a; outline-offset: 1px; }
+.fact-form-actions { display: flex; align-items: center; gap: 12px; }
+.fact-form-submit {
+  padding: 6px 14px;
+  border: 1px solid #2a1a0f;
+  border-radius: 4px;
+  background: #4a2f1d;
+  color: #f6efe1;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fact-form-submit:hover { background: #5c3b25; }
+.fact-form-submit:disabled { opacity: 0.6; cursor: default; }
+.fact-form-submit:focus-visible { outline: 3px solid #c9a06a; outline-offset: 2px; }
+.fact-form-cancel {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: #6b563c;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.fact-form-cancel:hover { color: #3a2417; }
+.fact-form-cancel:focus-visible { outline: 3px solid #c9a06a; outline-offset: 2px; border-radius: 3px; }
+.fact-form-status { margin: 0; min-height: 1em; font-size: 12px; color: #6b563c; }
+.fact-form-status[data-state="error"] { color: #9b2c1f; }
+.fact-form-status[data-state="success"] { color: #2f6b3a; }
+.fact-form-gotcha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* Keep the legend and controls clear of the open panel. */
 body.panel-open .legend,

@@ -49,6 +49,8 @@ import type { RelationshipTypeId } from "./relationship-types.js";
 import { visiblePhotos } from "./visibility.js";
 import { bridgeChainEnds } from "./bridges.js";
 import type { Present } from "./bridges.js";
+import { submitFactSuggestion } from "./feedback.js";
+import type { FactSuggestion } from "./feedback.js";
 import { photoKey } from "./photos.js";
 import type { Sprite, SpriteCell } from "./render.js";
 import type { Family, Person, Relationship } from "./parse.js";
@@ -408,17 +410,66 @@ function renderContent(
     parts.push(`<p class="person-panel-aka">a.k.a. ${esc(aka.join(", "))}</p>`);
   }
   parts.push(
-    `<section class="person-panel-section"><h3>Relationships</h3>` +
-      `${renderDiagram(family, person, sprite, act)}</section>`
+    `<section class="person-panel-section person-panel-relationships"><h3>Relationships</h3>` +
+      `<div class="person-panel-diagram">${renderDiagram(family, person, sprite, act)}</div></section>`
   );
-  if (person.facts.length > 0) {
-    const items = person.facts.map((fact) => `<li>${esc(fact)}</li>`).join("");
-    parts.push(
-      `<section class="person-panel-section"><h3>Facts</h3>` +
-        `<ul class="person-panel-facts">${items}</ul></section>`
-    );
-  }
+  parts.push(renderFacts(person));
   return parts.join("");
+}
+
+// The Facts section: the list of facts plus a small form for proposing a new
+// one. Each fact carries an "Edit" button that re-points that same form at the
+// fact, so a correction is submitted through the same channel as a new fact.
+function renderFacts(person: Person): string {
+  const list =
+    person.facts.length === 0
+      ? `<p class="person-panel-empty">No facts yet.</p>`
+      : `<ul class="person-panel-facts">` +
+        person.facts
+          .map(
+            (fact, index) =>
+              `<li class="person-panel-fact">` +
+              `<span class="person-panel-fact-text">${esc(fact)}</span>` +
+              `<button type="button" class="person-panel-fact-edit" data-edit-fact="${index}"` +
+              ` aria-label="Suggest an edit to this fact">Edit</button>` +
+              `</li>`
+          )
+          .join("") +
+        `</ul>`;
+  return (
+    `<section class="person-panel-section person-panel-facts-section">` +
+    `<h3>Facts</h3>${list}${renderFactForm()}</section>`
+  );
+}
+
+// The suggestion form. It carries its own mode as hidden fields (a new fact by
+// default, or an edit to a specific fact), which the panel's delegated handlers
+// switch between; nothing is submitted until the reader presses Submit.
+function renderFactForm(): string {
+  return (
+    `<form class="fact-form" novalidate>` +
+    `<input type="hidden" name="kind" value="new">` +
+    `<input type="hidden" name="original_fact" value="">` +
+    `<p class="fact-form-lead" hidden></p>` +
+    `<label class="fact-form-field">` +
+    `<span class="fact-form-label">Add a fact</span>` +
+    `<textarea class="fact-form-text" name="fact" rows="3" maxlength="2000"` +
+    ` placeholder="Something the game confirmd about this person, ideally mention where this information comes from"></textarea>` +
+    `</label>` +
+    `<label class="fact-form-field">` +
+    `<span>Your name (optional)</span>` +
+    `<input class="fact-form-name" name="submitter" type="text" maxlength="100"` +
+    ` autocomplete="name">` +
+    `</label>` +
+    `<div class="fact-form-actions">` +
+    `<button type="submit" class="fact-form-submit">Submit</button>` +
+    `<button type="button" class="fact-form-cancel" hidden>Cancel edit</button>` +
+    `</div>` +
+    `<p class="fact-form-status" role="status" aria-live="polite"></p>` +
+    `<input type="text" name="_gotcha" class="fact-form-gotcha" tabindex="-1"` +
+    ` autocomplete="off" aria-hidden="true">` +
+    `</form>`
+  );
 }
 
 export function setupSidebar(options: SidebarOptions): Sidebar {
@@ -450,10 +501,19 @@ export function setupSidebar(options: SidebarOptions): Sidebar {
     onPersonChange(personId);
   }
 
-  // Re-render the open panel, e.g. after the portrait sheet loads or the act
-  // slider moves.
+  // Re-render just the relationship diagram, e.g. after the portrait sheet
+  // loads or the act slider moves. The facts and the suggestion form are left
+  // alone, so anything the reader has typed into the form survives.
   function refresh(): void {
-    if (!panel.hidden) render();
+    if (panel.hidden || currentId === null) return;
+    const person = family.personById.get(currentId);
+    if (person === undefined) return;
+    const diagram = body.querySelector(".person-panel-diagram");
+    if (diagram === null) {
+      render();
+      return;
+    }
+    diagram.innerHTML = renderDiagram(family, person, getSprite(), getAct());
   }
 
   // The person a diagram node points at, if the event landed on one.
@@ -476,6 +536,116 @@ export function setupSidebar(options: SidebarOptions): Sidebar {
     if (id === null) return;
     event.preventDefault();
     open(id);
+  });
+
+  // The suggestion form lives inside the panel body, which is re-rendered
+  // wholesale when the person changes, so its handlers are delegated from the
+  // body like the diagram's links.
+
+  function factForm(): HTMLFormElement | null {
+    return body.querySelector<HTMLFormElement>(".fact-form");
+  }
+
+  // Point the form at a specific fact (an edit) or back at a blank new fact.
+  function setFormMode(form: HTMLFormElement, editing: string | null): void {
+    const kind = form.querySelector<HTMLInputElement>('[name="kind"]');
+    const original = form.querySelector<HTMLInputElement>('[name="original_fact"]');
+    const lead = form.querySelector<HTMLElement>(".fact-form-lead");
+    const label = form.querySelector<HTMLElement>(".fact-form-label");
+    const cancel = form.querySelector<HTMLElement>(".fact-form-cancel");
+    const text = form.querySelector<HTMLTextAreaElement>(".fact-form-text");
+    if (kind !== null) kind.value = editing === null ? "new" : "edit";
+    if (original !== null) original.value = editing ?? "";
+    if (lead !== null) {
+      lead.hidden = editing === null;
+      lead.textContent = editing === null ? "" : `Suggesting an edit to: ${editing}`;
+    }
+    if (label !== null) {
+      label.textContent = editing === null ? "Add a fact" : "Your suggested change";
+    }
+    if (cancel !== null) cancel.hidden = editing === null;
+    if (text !== null) text.value = editing ?? "";
+    setFormStatus(form, "", null);
+  }
+
+  function setFormStatus(
+    form: HTMLFormElement,
+    message: string,
+    state: "pending" | "success" | "error" | null
+  ): void {
+    const status = form.querySelector<HTMLElement>(".fact-form-status");
+    if (status === null) return;
+    status.textContent = message;
+    if (state === null) status.removeAttribute("data-state");
+    else status.setAttribute("data-state", state);
+  }
+
+  async function submitFactForm(form: HTMLFormElement): Promise<void> {
+    if (currentId === null) return;
+    const person = family.personById.get(currentId);
+    if (person === undefined) return;
+    const text = form.querySelector<HTMLTextAreaElement>(".fact-form-text");
+    const nameField = form.querySelector<HTMLInputElement>(".fact-form-name");
+    const kindField = form.querySelector<HTMLInputElement>('[name="kind"]');
+    const originalField = form.querySelector<HTMLInputElement>('[name="original_fact"]');
+    const button = form.querySelector<HTMLButtonElement>(".fact-form-submit");
+    const fact = text?.value.trim() ?? "";
+    if (fact === "") {
+      setFormStatus(form, "Please write something before submitting.", "error");
+      text?.focus();
+      return;
+    }
+    const kind = kindField?.value === "edit" ? "edit" : "new";
+    const suggestion: FactSuggestion = {
+      kind,
+      personId: person.id,
+      personName: primaryName(person),
+      fact,
+      submitter: nameField?.value.trim() ?? "",
+    };
+    if (kind === "edit") suggestion.originalFact = originalField?.value ?? "";
+    if (button !== null) button.disabled = true;
+    setFormStatus(form, "Sending…", "pending");
+    try {
+      await submitFactSuggestion(suggestion);
+      // Reset to a blank new-fact form, but keep the name so several facts can
+      // be sent in a row.
+      setFormMode(form, null);
+      setFormStatus(form, "Thanks! Your suggestion has been sent for review.", "success");
+    } catch (error) {
+      console.warn("Fact suggestion failed:", error);
+      setFormStatus(form, "Sorry, that didn't send. Please try again.", "error");
+    } finally {
+      if (button !== null) button.disabled = false;
+    }
+  }
+
+  // "Edit" re-points the form at one fact; the form is reused rather than
+  // duplicated per fact.
+  body.addEventListener("click", function (event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const edit = target.closest("[data-edit-fact]");
+    if (edit !== null) {
+      const form = factForm();
+      const index = Number(edit.getAttribute("data-edit-fact"));
+      const fact = currentId === null ? undefined : family.personById.get(currentId)?.facts[index];
+      if (form === null || fact === undefined) return;
+      setFormMode(form, fact);
+      form.querySelector<HTMLTextAreaElement>(".fact-form-text")?.focus();
+      return;
+    }
+    if (target.closest(".fact-form-cancel") !== null) {
+      const form = factForm();
+      if (form !== null) setFormMode(form, null);
+    }
+  });
+
+  body.addEventListener("submit", function (event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.classList.contains("fact-form")) return;
+    event.preventDefault();
+    void submitFactForm(form);
   });
 
   closeButton.addEventListener("click", close);
