@@ -161,7 +161,7 @@ people:
       - name: estebanvasconcelos(older)
         act: 8
     facts:
-      - Mentions having a brother who wanted to be a taylor but died in a war
+      - Mentions having a brother who wanted to be a tailor but died in a war
   - id: hernando-zuniga
     names: ["Hernano Zúñiga"]
     generation: 1
@@ -312,7 +312,7 @@ people:
 
   # --- Generation 4 --------------------------------------------------------
   - id: jose-ordonez
-    names: ["José Ordoñez"]
+    names: ["José Ordóñez"]
     generation: 4
     trees: [solanor]
     photos:
@@ -322,7 +322,7 @@ people:
         act: 6
     facts:
       - Missing his pinky finger
-      - Presumably dies some time between Marta's wedding and her death, since only Aaral is mentioned at the funeral
+      - Presumably dies some time between Marta's wedding and her death, since only Aural is mentioned at the funeral
       - We know his name is Jose because Franco mentions Jose was named after his grandfather
   - id: franco-solanor-xv
     names: ["Franco Solanor XV"]
@@ -342,6 +342,8 @@ people:
         act: 6
       - name: carmensantos(bird)
         act: 6
+    facts:
+      - Was the mayor of Cerro Milagroso
   - id: lucho-herrera
     names: ["Lucho Herrera"]
     generation: 4
@@ -470,7 +472,7 @@ people:
       - At first, Marta seems very supportive of progress, even making fun of Franco for
        entertaining superstitions. Years after her wedding, she starts seeing visions,
        eventually causing her to ask her mother Aural for guidance. A few years later,
-       Aural and the other Tarsilistas burn her to death in an attempt to turn her in to
+       Aural and the other Tarsilistas burn her to death in an attempt to turn her into
        a monster.
   - id: franco-solanor-xvi
     names:
@@ -537,8 +539,10 @@ people:
       - name: josesolanor
         act: 2
     facts:
-      - Named after José Oodíñez, his grandfather, an (unsuccesful) attempt by Franco Solanor
+      - Named after José Ordóñez, his grandfather, an (unsuccesful) attempt by Franco Solanor
         to break the curse of the Franco Solanors
+      - Was discharged from the School of the Americas for accidentally shooting at two
+        Argentinean trainees. The Dean describes him as having a 'weakness of the mind' caused by his mother, Marta Ordóñez's, death.
   - id: lazaro-herrera
     names: ["Lázaro Herrera"]
     generation: 6
@@ -627,7 +631,7 @@ people:
     facts:
       - Presumably named after Carmen Santos, a mentor of Valeria Diaz
       - Is a trans man, not a trans woman. Evidence for this includes his diary saying
-        "I wish I could play pretend again", and his parner oscar using he/him pronouns
+        "I wish I could play pretend again", and his partner Oscar using he/him pronouns
         for carmello while Valeria and Franco Solanor, who are not supportive, use she/her.
       - Has a back tatoo of San Tarsilio, apperently given to her as a child.
   # --- Generation 7 --------------------------------------------------------
@@ -687,6 +691,7 @@ people:
     facts:
       - Johnny's notes say to make Riley Freeman employee of the month for this lead. Riley
         knew about this place from his previous trip here to try and mind Maddie/Madeline Rutherford.
+      - Made attempts to form a relationship with Sophie Rutherford, but she rejected him.
   - id: cooper-rutherford
     names: ["Cooper Rutherford"]
     generation: 7
@@ -719,7 +724,9 @@ people:
         act: 7
       - name: naylarivera
         act: 7
-
+    facts:
+      - Tells Franco Solanor that she is currently writing her thesis on why Cerro Milagroso burnt down.
+        It is unknown whether this is true or if she is just here to learn about her mother.
 relationships:
   # A connection with no `act` shows as soon as both of its people are on
   # stage. A connection with an `act` stays hidden until the slider reaches it,
